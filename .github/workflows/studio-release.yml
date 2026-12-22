@@ -1,0 +1,234 @@
+name: 'RapidRAW Studio: Build & Draft Release'
+
+on:
+  push:
+    tags:
+      - 'studio-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: 'windows-latest'
+            target: x86_64-pc-windows-msvc
+            bundle: nsis
+            asset: windows-x64.exe
+          - platform: 'macos-15'
+            target: aarch64-apple-darwin
+            bundle: dmg
+            asset: macos-apple-silicon.dmg
+          - platform: 'macos-15-intel'
+            target: x86_64-apple-darwin
+            bundle: dmg
+            asset: macos-intel.dmg
+    runs-on: ${{ matrix.platform }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          rustflags: ''
+          cache: false
+          target: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            src-tauri
+            mcp
+          key: ${{ matrix.target }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Test the MCP server
+        working-directory: mcp
+        run: cargo test
+
+      - name: Build the MCP server
+        run: |
+          cargo build --release --manifest-path mcp/Cargo.toml
+          ext=''
+          [[ "$RUNNER_OS" == Windows ]] && ext='.exe'
+          mkdir -p src-tauri/binaries
+          cp "mcp/target/release/rapidraw-mcp$ext" "src-tauri/binaries/rapidraw-mcp-${{ matrix.target }}$ext"
+
+      - run: npm ci
+
+      - name: Build the app
+        run: npx tauri build --bundles ${{ matrix.bundle }} --config src-tauri/tauri.mcp.conf.json
+
+      - name: Collect the installer
+        run: |
+          mkdir -p out
+          version="${GITHUB_REF_NAME#studio-}"
+          cp src-tauri/target/release/bundle/${{ matrix.bundle }}/*.${{ matrix.bundle == 'nsis' && 'exe' || 'dmg' }} "out/RapidRAW-Studio_${version}_${{ matrix.asset }}"
+          ls -la out
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: installer-${{ matrix.asset }}
+          path: out/*
+          if-no-files-found: error
+
+      - name: Install on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem out/*.exe).FullName
+          Start-Process $setup -ArgumentList '/S' -Wait
+          $dir = Join-Path $env:LOCALAPPDATA 'RapidRAW Studio'
+          Get-ChildItem $dir
+          foreach ($name in 'RapidRAW Studio.exe', 'rapidraw-mcp.exe') {
+            if (-not (Test-Path (Join-Path $dir $name))) { throw "$name was not installed" }
+          }
+
+      - name: Install on macOS
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil attach out/*.dmg -mountpoint /tmp/studio -nobrowse
+          cp -R "/tmp/studio/RapidRAW Studio.app" /Applications/
+          hdiutil detach /tmp/studio
+          codesign --verify --deep --strict --verbose=2 "/Applications/RapidRAW Studio.app"
+
+      - name: Drive the app through MCP on macOS
+        if: runner.os == 'macOS'
+        timeout-minutes: 15
+        env:
+          RAPIDRAW_MCP_EXE: /Applications/RapidRAW Studio.app/Contents/MacOS/rapidraw-mcp
+        run: |
+          mkdir -p "$HOME/mcp-photos" smoke
+          sips -s format jpeg -z 1200 1200 src-tauri/icons/icon.png --out "$HOME/mcp-photos/test.jpg"
+          "$RAPIDRAW_MCP_EXE" --setup "$HOME/mcp-photos"
+          call() { cargo run --quiet --manifest-path mcp/Cargo.toml --example call -- "$@"; }
+          call status '{}' > smoke/status.txt || { cat smoke/status.txt; "$RAPIDRAW_MCP_EXE" --doctor; exit 1; }
+          cat smoke/status.txt
+          echo "::notice::MCP bridge answered on ${{ matrix.target }}"
+          sleep 10
+          if call open_folder "{\"folder\":\"$HOME/mcp-photos\"}" &&
+            call open_photo '{"path":"test.jpg"}' &&
+            SAVE_IMAGE=smoke/preview.png call preview_photo '{"path":"test.jpg","max_dimension":800}'; then
+            echo "::notice::Photo opened and rendered on ${{ matrix.target }}"
+          else
+            echo "::warning::Photo was not rendered on ${{ matrix.target }}"
+          fi
+
+      - name: Collect macOS logs
+        if: always() && runner.os == 'macOS'
+        run: |
+          mkdir -p smoke
+          cp "$HOME/Library/Application Support/RapidRAW-MCP/bridge.log" smoke/ || true
+          cp "$HOME/Library/Logs/io.github.xuantan97.RapidRAWStudio/app.log" smoke/ || true
+
+      - uses: actions/upload-artifact@v6
+        if: always() && runner.os == 'macOS'
+        with:
+          name: smoke-${{ matrix.target }}
+          path: smoke
+          if-no-files-found: ignore
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          rustflags: ''
+          cache: false
+          target: aarch64-linux-android
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: android
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+
+      - uses: nttld/setup-ndk@v1
+        id: setup-ndk
+        with:
+          ndk-version: r26d
+          link-to-sdk: true
+
+      - run: npm ci
+
+      - name: Prepare the signing key
+        env:
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_BASE64: ${{ secrets.ANDROID_KEY_BASE64 }}
+        run: |
+          store="$RUNNER_TEMP/keystore.jks"
+          if [[ -n "$KEY_BASE64" ]]; then
+            echo "$KEY_BASE64" | base64 -d > "$store"
+          else
+            echo "::warning::No signing key is configured: this APK cannot update an installed one"
+            KEY_ALIAS=temporary
+            KEY_PASSWORD="$(openssl rand -hex 24)"
+            keytool -genkeypair -keystore "$store" -alias "$KEY_ALIAS" -storepass "$KEY_PASSWORD" -keypass "$KEY_PASSWORD" \
+              -keyalg RSA -keysize 4096 -validity 10000 -dname 'CN=RapidRAW Studio'
+          fi
+          printf 'keyAlias=%s\npassword=%s\nstoreFile=%s\n' "$KEY_ALIAS" "$KEY_PASSWORD" "$store" > src-tauri/gen/android/keystore.properties
+
+      - name: Build the APK
+        env:
+          NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+          ORT_SKIP_DOWNLOAD: '1'
+          ORT_LIB_PATH: ${{ github.workspace }}/src-tauri/libs/arm64-v8a
+        run: npx tauri android build --apk --target aarch64
+
+      - name: Collect and verify the APK
+        run: |
+          mkdir -p out
+          apk="$(find src-tauri/gen/android/app/build/outputs -name '*release*.apk' | head -1)"
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$apk"
+          cp "$apk" "out/RapidRAW-Studio_${GITHUB_REF_NAME#studio-}_android-arm64.apk"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: installer-android
+          path: out/*
+          if-no-files-found: error
+
+  release:
+    needs: [desktop, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: installer-*
+          merge-multiple: true
+          path: out
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+            --title "RapidRAW Studio ${GITHUB_REF_NAME#studio-}" \
+            --notes "Personal fork of [RapidRAW](https://github.com/CyberTimon/RapidRAW) (AGPL-3.0) with face and skin retouching and an MCP server for AI agents. The builds are not notarized by Apple or signed for Windows."
