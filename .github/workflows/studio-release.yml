@@ -18,7 +18,8 @@ jobs:
             target: x86_64-pc-windows-msvc
             bundle: nsis
             asset: windows-x64.exe
-          - platform: 'macos-15'
+          # GitHub often has no free Apple silicon runner, so this one is cross-compiled and cannot be opened here.
+          - platform: 'macos-15-intel'
             target: aarch64-apple-darwin
             bundle: dmg
             asset: macos-apple-silicon.dmg
@@ -26,6 +27,7 @@ jobs:
             target: x86_64-apple-darwin
             bundle: dmg
             asset: macos-intel.dmg
+            runnable: true
     runs-on: ${{ matrix.platform }}
     defaults:
       run:
@@ -57,22 +59,22 @@ jobs:
 
       - name: Build the MCP server
         run: |
-          cargo build --release --manifest-path mcp/Cargo.toml
+          cargo build --release --target ${{ matrix.target }} --manifest-path mcp/Cargo.toml
           ext=''
           [[ "$RUNNER_OS" == Windows ]] && ext='.exe'
           mkdir -p src-tauri/binaries
-          cp "mcp/target/release/rapidraw-mcp$ext" "src-tauri/binaries/rapidraw-mcp-${{ matrix.target }}$ext"
+          cp "mcp/target/${{ matrix.target }}/release/rapidraw-mcp$ext" "src-tauri/binaries/rapidraw-mcp-${{ matrix.target }}$ext"
 
       - run: npm ci
 
       - name: Build the app
-        run: npx tauri build --bundles ${{ matrix.bundle }} --config src-tauri/tauri.mcp.conf.json
+        run: npx tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundle }} --config src-tauri/tauri.mcp.conf.json
 
       - name: Collect the installer
         run: |
           mkdir -p out
           version="${GITHUB_REF_NAME#studio-}"
-          cp src-tauri/target/release/bundle/${{ matrix.bundle }}/*.${{ matrix.bundle == 'nsis' && 'exe' || 'dmg' }} "out/RapidRAW-Studio_${version}_${{ matrix.asset }}"
+          cp src-tauri/target/${{ matrix.target }}/release/bundle/${{ matrix.bundle }}/*.${{ matrix.bundle == 'nsis' && 'exe' || 'dmg' }} "out/RapidRAW-Studio_${version}_${{ matrix.asset }}"
           ls -la out
 
       - uses: actions/upload-artifact@v6
@@ -101,8 +103,23 @@ jobs:
           hdiutil detach /tmp/studio
           codesign --verify --deep --strict --verbose=2 "/Applications/RapidRAW Studio.app"
 
-      - name: Drive the app through MCP on macOS
+      - name: Check the architecture on macOS
         if: runner.os == 'macOS'
+        env:
+          ARCH: ${{ startsWith(matrix.target, 'aarch64') && 'arm64' || 'x86_64' }}
+        run: |
+          count=0
+          while IFS= read -r -d '' file; do
+            archs="$(lipo -archs "$file" 2>/dev/null)" || continue
+            echo "$archs  $file"
+            [[ " $archs " == *" $ARCH "* ]] || { echo "::error::$file is not built for $ARCH"; exit 1; }
+            count=$((count + 1))
+          done < <(find "/Applications/RapidRAW Studio.app" -type f -print0)
+          (( count >= 3 )) || { echo "::error::Only $count binaries found"; exit 1; }
+          echo "::notice::$count binaries are built for $ARCH"
+
+      - name: Drive the app through MCP on macOS
+        if: matrix.runnable
         timeout-minutes: 15
         env:
           RAPIDRAW_MCP_EXE: /Applications/RapidRAW Studio.app/Contents/MacOS/rapidraw-mcp
@@ -124,14 +141,14 @@ jobs:
           fi
 
       - name: Collect macOS logs
-        if: always() && runner.os == 'macOS'
+        if: always() && matrix.runnable
         run: |
           mkdir -p smoke
           cp "$HOME/Library/Application Support/RapidRAW-MCP/bridge.log" smoke/ || true
           cp "$HOME/Library/Logs/io.github.xuantan97.RapidRAWStudio/app.log" smoke/ || true
 
       - uses: actions/upload-artifact@v6
-        if: always() && runner.os == 'macOS'
+        if: always() && matrix.runnable
         with:
           name: smoke-${{ matrix.target }}
           path: smoke

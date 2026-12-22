@@ -68,10 +68,11 @@ Kiểm tra trước khi commit: các lệnh trong `AGENTS.md`, thêm `cargo test
 Đẩy một tag `studio-v*` lên. GitHub build Windows, macOS (chip Apple và Intel) và Android, rồi tạo bản phát hành ở dạng nháp.
 
 ```
-git tag studio-v1.7.4-1
-git push origin studio-v1.7.4-1
+git tag studio-v1.7.4-2
+git push origin studio-v1.7.4-2
 ```
 
+- Bản chip Apple build chéo trên máy Mac Intel, vì GitHub hay hết máy chip Apple. Workflow kiểm tra chữ ký và loại chip nhưng không mở thử được app, nên cần tự thử trên Mac chip Apple.
 - macOS chỉ ký ad-hoc, chưa có chữ ký Apple. Windows chưa ký.
 - Android cần ba secret `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `ANDROID_KEY_BASE64`. Thiếu thì workflow tạo khoá tạm, và bản sau không cài đè được bản trước.
 
