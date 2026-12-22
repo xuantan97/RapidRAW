@@ -67,6 +67,11 @@ jobs:
 
       - run: npm ci
 
+      # src-tauri pins its own toolchain, which the setup action above does not add the target to.
+      - name: Add the Rust target for the app
+        working-directory: src-tauri
+        run: rustup target add ${{ matrix.target }}
+
       - name: Build the app
         run: npx tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundle }} --config src-tauri/tauri.mcp.conf.json
 
