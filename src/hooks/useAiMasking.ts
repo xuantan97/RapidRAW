@@ -11,7 +11,7 @@ import { geometryAnchor } from '../utils/maskUtils';
 import { Invokes } from '../types/invokes';
 import { findStampSource, prepareClipMaps } from '../store/videoIntegration';
 
-const unretouched = (adjustments: Adjustments) => ({
+export const unretouched = (adjustments: Adjustments) => ({
   ...adjustments,
   aiPatches: [],
   masks: [],
@@ -20,6 +20,8 @@ const unretouched = (adjustments: Adjustments) => ({
   fogDepthMap: null,
   motionBlurDepthMap: null,
 });
+
+export const aiFailures = new Map<string, string>();
 
 export function useAiMasking() {
   const { setAdjustments } = useEditorActions();
@@ -345,6 +347,7 @@ export function useAiMasking() {
       updateSubMask(subMaskId, { parameters: mergedParameters });
     } catch (error) {
       if (!String(error).includes('cancelled')) {
+        aiFailures.set(subMaskId, `error: ${error}`);
         toast.error(`AI Mask Failed: ${error}`);
       }
     } finally {
@@ -387,6 +390,7 @@ export function useAiMasking() {
       prepareClipMaps('depth');
     } catch (error) {
       if (!String(error).includes('cancelled')) {
+        aiFailures.set(subMaskId, `error: ${error}`);
         toast.error(`AI Depth Mask Failed: ${error}`);
       }
     } finally {
@@ -420,9 +424,13 @@ export function useAiMasking() {
       };
       patchesSentToBackend.delete(subMaskId);
       updateSubMask(subMaskId, { parameters: mergedParameters });
-      if (noResult) toast.error(`AI Foreground Mask Failed: ${noResult}`);
+      if (noResult) {
+        aiFailures.set(subMaskId, `no result: ${noResult}`);
+        toast.error(`AI Foreground Mask Failed: ${noResult}`);
+      }
     } catch (error) {
       if (!String(error).includes('cancelled')) {
+        aiFailures.set(subMaskId, `error: ${error}`);
         toast.error(`AI Foreground Mask Failed: ${error}`);
       }
     } finally {
@@ -457,9 +465,13 @@ export function useAiMasking() {
       };
       patchesSentToBackend.delete(subMaskId);
       updateSubMask(subMaskId, { parameters: mergedParameters });
-      if (noResult) toast.error(`AI Sky Mask Failed: ${noResult}`);
+      if (noResult) {
+        aiFailures.set(subMaskId, `no result: ${noResult}`);
+        toast.error(`AI Sky Mask Failed: ${noResult}`);
+      }
     } catch (error) {
       if (!String(error).includes('cancelled')) {
+        aiFailures.set(subMaskId, `error: ${error}`);
         toast.error(`AI Sky Mask Failed: ${error}`);
       }
     } finally {
@@ -495,9 +507,13 @@ export function useAiMasking() {
       };
       patchesSentToBackend.delete(subMaskId);
       updateSubMask(subMaskId, { parameters: mergedParameters });
-      if (noResult) toast.error(`AI Text Mask Failed: ${noResult}`);
+      if (noResult) {
+        aiFailures.set(subMaskId, `no result: ${noResult}`);
+        toast.error(`AI Text Mask Failed: ${noResult}`);
+      }
     } catch (error) {
       if (!String(error).includes('cancelled')) {
+        aiFailures.set(subMaskId, `error: ${error}`);
         toast.error(`AI Text Mask Failed: ${error}`);
       }
     } finally {
@@ -509,12 +525,16 @@ export function useAiMasking() {
     const { selectedImage, adjustments, patchesSentToBackend } = useEditorStore.getState();
     if (!selectedImage?.path || parts.length === 0) return;
     registerAiTask(subMaskId, 'face');
+    const faceIndex = [...(adjustments.masks || []), ...(adjustments.aiPatches || [])]
+      .flatMap((container) => container.subMasks)
+      .find((subMask) => subMask.id === subMaskId)?.parameters?.faceIndex;
 
     try {
       const { noResult, ...newParameters } = await invoke<Record<string, unknown>>(Invokes.GenerateAiFaceMask, {
         jsAdjustments: unretouched(adjustments),
         path: selectedImage.path,
         parts,
+        faceIndex,
         flipHorizontal: adjustments.flipHorizontal,
         flipVertical: adjustments.flipVertical,
         orientationSteps: adjustments.orientationSteps,
@@ -531,9 +551,13 @@ export function useAiMasking() {
       const mergedParameters = { ...subMask.parameters, ...newParameters, anchor: geometryAnchor(adjustments) };
       patchesSentToBackend.delete(subMaskId);
       updateSubMask(subMaskId, { parameters: mergedParameters });
-      if (noResult) toast.error(`AI Face Mask Failed: ${noResult}`);
+      if (noResult) {
+        aiFailures.set(subMaskId, `no result: ${noResult}`);
+        toast.error(`AI Face Mask Failed: ${noResult}`);
+      }
     } catch (error) {
       if (!String(error).includes('cancelled')) {
+        aiFailures.set(subMaskId, `error: ${error}`);
         toast.error(`AI Face Mask Failed: ${error}`);
       }
     } finally {

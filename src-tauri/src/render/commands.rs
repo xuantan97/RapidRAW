@@ -475,6 +475,7 @@ pub async fn generate_uncropped_preview(
 #[tauri::command]
 pub async fn generate_preview_for_path(
     path: String,
+    max_dimension: Option<u32>,
     js_adjustments: Value,
     app_handle: tauri::AppHandle,
 ) -> Result<Response, String> {
@@ -502,10 +503,32 @@ pub async fn generate_preview_for_path(
         let base_image = prepare_base_image(&pristine, &source_path_str, &js_adjustments);
         let base_scale = crate::ai::upscale::scale_between(&pristine, &base_image);
         let (fitted, fit_scale) = crate::render::source::fit_to_gpu(&context, &base_image);
+        let (full_w, full_h) = RenderSource::edited(&fitted, 0, &path, &js_adjustments)
+            .scaled(fit_scale * base_scale)
+            .size();
+        let long_side = full_w.max(full_h);
+        let (fitted, fit_scale) = match max_dimension.filter(|n| *n >= 200 && long_side > *n) {
+            Some(n) => {
+                let ratio = n as f32 / long_side as f32;
+                let (w, h) = fitted.dimensions();
+                let small = downscale_f32_image(
+                    &fitted,
+                    (w as f32 * ratio).ceil() as u32,
+                    (h as f32 * ratio).ceil() as u32,
+                );
+                let shrink = small.width() as f32 / w as f32;
+                (std::borrow::Cow::Owned(small), fit_scale * shrink)
+            }
+            None => (fitted, fit_scale),
+        };
         let scale = fit_scale * base_scale;
         let source = RenderSource::edited(
             &fitted,
-            crate::render::source::source_id("preview-for-path", &source_path_str, &js_adjustments),
+            crate::render::source::source_id(
+                &format!("preview-for-path-{}", max_dimension.unwrap_or(0)),
+                &source_path_str,
+                &js_adjustments,
+            ),
             &path,
             &js_adjustments,
         )

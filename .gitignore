@@ -8,6 +8,7 @@ pnpm-debug.log*
 lerna-debug.log*
 
 /target/
+/mcp/target/
 node_modules
 dist
 dist-ssr
@@ -45,3 +46,5 @@ src-tauri/libs/
 
 # bench/replay.js result dumps
 bench/out/
+
+src-tauri/binaries/

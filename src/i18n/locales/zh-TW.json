@@ -507,6 +507,26 @@
         "resetPanelLayout": "重置為預設值",
         "resetSectionSettings": "重置 {{section}} 設定"
       },
+      "face": {
+        "all": "全部",
+        "body": "身體皮膚",
+        "brighten": "提亮皮膚",
+        "brown": "棕色",
+        "cheeks": "腮紅",
+        "coral": "珊瑚色",
+        "even": "均勻膚色",
+        "eyes": "亮眼",
+        "lips": "唇色",
+        "noFaces": "找不到臉孔",
+        "patch": "臉孔 {{number}}",
+        "pink": "粉色",
+        "red": "紅色",
+        "smooth": "平滑皮膚",
+        "teeth": "美白牙齒",
+        "texture": "保留紋理",
+        "title": "臉孔",
+        "underEyes": "黑眼圈"
+      },
       "sections": {
         "basic": "基礎",
         "color": "顏色",
@@ -875,15 +895,20 @@
         "componentPropertiesTitle": "{{name}} 屬性",
         "copySectionSettings": "複製 {{section}} 設定",
         "faceParts": {
+          "arms": "手臂和肩部",
           "bodySkin": "身體皮膚",
+          "cheeks": "臉頰",
           "eyebrows": "眉毛",
           "eyeWhites": "眼白",
           "faceSkin": "臉部皮膚",
           "hair": "頭髮",
           "iris": "虹膜與瞳孔",
+          "legs": "腿部",
           "lips": "嘴唇",
+          "neck": "頸部",
           "nose": "鼻子",
-          "teeth": "牙齒"
+          "teeth": "牙齒",
+          "underEyes": "眼下"
         },
         "generateTextMask": "產生遮罩",
         "invertComponent": "反轉元件",

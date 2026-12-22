@@ -591,6 +591,26 @@
         "resetPanelLayout": "Obnovit výchozí",
         "resetSectionSettings": "Resetovat {{section}} nastavení"
       },
+      "face": {
+        "all": "Vše",
+        "body": "Pokožka těla",
+        "brighten": "Zesvětlit pleť",
+        "brown": "Hnědá",
+        "cheeks": "Tvářenka",
+        "coral": "Korálová",
+        "even": "Sjednotit tón",
+        "eyes": "Rozjasnit oči",
+        "lips": "Barva rtů",
+        "noFaces": "Nenalezeny žádné obličeje",
+        "patch": "Obličej {{number}}",
+        "pink": "Růžová",
+        "red": "Červená",
+        "smooth": "Vyhladit pleť",
+        "teeth": "Vybělit zuby",
+        "texture": "Zachovat texturu",
+        "title": "Obličej",
+        "underEyes": "Kruhy pod očima"
+      },
       "sections": {
         "basic": "Základní",
         "color": "Barva",
@@ -973,15 +993,20 @@
         "componentPropertiesTitle": "{{name}} vlastnosti",
         "copySectionSettings": "Kopírovat {{section}} nastavení",
         "faceParts": {
+          "arms": "Paže a ramena",
           "bodySkin": "Pleť těla",
+          "cheeks": "Tváře",
           "eyebrows": "Obočí",
           "eyeWhites": "Bělmo",
           "faceSkin": "Pleť obličeje",
           "hair": "Vlasy",
           "iris": "Duhovka a zornice",
+          "legs": "Nohy",
           "lips": "Rty",
+          "neck": "Krk",
           "nose": "Nos",
-          "teeth": "Zuby"
+          "teeth": "Zuby",
+          "underEyes": "Pod očima"
         },
         "generateTextMask": "Vytvořit masku",
         "invertComponent": "Invertovat komponentu",

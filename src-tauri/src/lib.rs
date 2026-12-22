@@ -29,6 +29,8 @@ mod export;
 mod integrations;
 mod library;
 mod masks;
+mod mcp_bridge;
+mod mcp_calc;
 mod merge;
 mod metadata;
 mod platform;
@@ -384,6 +386,8 @@ pub fn run() {
                 _ => {}
             }
 
+            #[cfg(desktop)]
+            mcp_bridge::start(app_handle.clone());
             start_preview_worker(app_handle.clone());
             start_analytics_worker(app_handle.clone());
             decode::image_preload::start_preload_worker(app_handle.clone());
@@ -641,6 +645,11 @@ pub fn run() {
             render::commands::apply_adjustments,
             render::commands::subscribe_analytics,
             render::commands::generate_preview_for_path,
+            mcp_bridge::mcp_reply,
+            mcp_bridge::mcp_ready,
+            mcp_bridge::mcp_log,
+            mcp_bridge::mcp_progress,
+            mcp_calc::mcp_calc,
             library::presets::generate_preset_preview,
             render::commands::warp_grid,
             render::commands::generate_uncropped_preview,
@@ -685,6 +694,7 @@ pub fn run() {
             ai::commands::generate_ai_foreground_mask,
             ai::commands::generate_ai_sky_mask,
             ai::commands::generate_ai_text_mask,
+            ai::commands::detect_ai_faces,
             ai::commands::generate_ai_face_mask,
             ai::commands::generate_ai_depth_mask,
             ai::commands::check_ai_connector_status,

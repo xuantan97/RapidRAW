@@ -90,6 +90,7 @@ import { useTauriListeners } from './hooks/useTauriListeners';
 import { useFileOperations } from './hooks/useFileOperations';
 import { useAppContextMenus } from './hooks/useAppContextMenus';
 import { useSortedLibrary } from './hooks/useSortedLibrary';
+import { useMcpBridge } from './hooks/useMcpBridge';
 import { useImagePreloader } from './hooks/useImagePreloader';
 import { useAppNavigation } from './hooks/useAppNavigation';
 import { useExternalEditSession } from './hooks/useExternalEditSession';
@@ -570,6 +571,16 @@ function App() {
     handleGoHome,
     handleImageSelect,
     handlePasteFiles,
+    handleZoomChange,
+  });
+
+  useMcpBridge({
+    handleImageSelect,
+    handleSelectSubfolder,
+    executeDelete,
+    handleCopyAdjustments,
+    handlePasteAdjustments,
+    handleResetAdjustments,
     handleZoomChange,
   });
 

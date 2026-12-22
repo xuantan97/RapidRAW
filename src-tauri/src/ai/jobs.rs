@@ -1136,7 +1136,7 @@ fn generate_mask(
         MaskKind::Foreground => AiMaskModel::Foreground,
         MaskKind::Sky => AiMaskModel::Sky,
         MaskKind::Text => AiMaskModel::Text,
-        MaskKind::Face => AiMaskModel::Face,
+        MaskKind::Face => commands::face_mask_model(&face_parts(&original)),
         MaskKind::Depth => AiMaskModel::Depth,
         MaskKind::Subject => AiMaskModel::Subject,
     };
@@ -1182,6 +1182,7 @@ fn generate_mask(
             &cache_key,
             warped_image,
             &face_parts(&original),
+            original["faceIndex"].as_u64().map(|index| index as usize),
             transform,
             ai_source.clone(),
         )

@@ -507,6 +507,26 @@
         "resetPanelLayout": "Reset to Default",
         "resetSectionSettings": "Reset {{section}} Settings"
       },
+      "face": {
+        "all": "All",
+        "body": "Body Skin",
+        "brighten": "Brighten Skin",
+        "brown": "Brown",
+        "cheeks": "Blush",
+        "coral": "Coral",
+        "even": "Even Tone",
+        "eyes": "Brighten Eyes",
+        "lips": "Lip Color",
+        "noFaces": "No faces found",
+        "patch": "Face {{number}}",
+        "pink": "Pink",
+        "red": "Red",
+        "smooth": "Smooth Skin",
+        "teeth": "Whiten Teeth",
+        "texture": "Keep Texture",
+        "title": "Face",
+        "underEyes": "Dark Circles"
+      },
       "sections": {
         "basic": "Basic",
         "color": "Color",
@@ -875,15 +895,20 @@
         "componentPropertiesTitle": "{{name}} Properties",
         "copySectionSettings": "Copy {{section}} Settings",
         "faceParts": {
+          "arms": "Arms & Shoulders",
           "bodySkin": "Body Skin",
+          "cheeks": "Cheeks",
           "eyebrows": "Eyebrows",
           "eyeWhites": "Eye Whites",
           "faceSkin": "Face Skin",
           "hair": "Hair",
           "iris": "Iris & Pupil",
+          "legs": "Legs",
           "lips": "Lips",
+          "neck": "Neck",
           "nose": "Nose",
-          "teeth": "Teeth"
+          "teeth": "Teeth",
+          "underEyes": "Under Eyes"
         },
         "generateTextMask": "Generate Mask",
         "invertComponent": "Invert Component",

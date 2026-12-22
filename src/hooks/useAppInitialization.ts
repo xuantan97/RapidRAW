@@ -19,7 +19,7 @@ const RATING_SYMBOLS = { gte: '>=', lte: '<=', eq: ':' };
 
 const PERSISTED_PILL = /^-?(rating|type|edited|flag|label|color)\s*[:<>=]|^kw:none$/i;
 
-const legacyFilterPills = (filter: FilterCriteria) => {
+export const legacyFilterPills = (filter: FilterCriteria) => {
   const pills: Array<string> = [];
   if (filter.rating === -1) pills.push('rating:0');
   else if (filter.rating > 0) pills.push(`rating${RATING_SYMBOLS[filter.ratingOperator ?? 'gte']}${filter.rating}`);

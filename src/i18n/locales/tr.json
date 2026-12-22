@@ -507,6 +507,26 @@
         "resetPanelLayout": "Varsayılana Sıfırla",
         "resetSectionSettings": "{{section}} Ayarlarını Sıfırla"
       },
+      "face": {
+        "all": "Tümü",
+        "body": "Vücut Cildi",
+        "brighten": "Cildi Aydınlat",
+        "brown": "Kahverengi",
+        "cheeks": "Allık",
+        "coral": "Mercan",
+        "even": "Ten Rengini Eşitle",
+        "eyes": "Gözleri Aydınlat",
+        "lips": "Dudak Rengi",
+        "noFaces": "Yüz bulunamadı",
+        "patch": "Yüz {{number}}",
+        "pink": "Pembe",
+        "red": "Kırmızı",
+        "smooth": "Cildi Pürüzsüzleştir",
+        "teeth": "Dişleri Beyazlat",
+        "texture": "Dokuyu Koru",
+        "title": "Yüz",
+        "underEyes": "Göz Altı Halkaları"
+      },
       "sections": {
         "basic": "Temel",
         "color": "Renk",
@@ -875,15 +895,20 @@
         "componentPropertiesTitle": "{{name}} Özellikleri",
         "copySectionSettings": "{{section}} Ayarlarını Kopyala",
         "faceParts": {
+          "arms": "Kollar ve Omuzlar",
           "bodySkin": "Vücut Cildi",
+          "cheeks": "Yanaklar",
           "eyebrows": "Kaşlar",
           "eyeWhites": "Göz Akları",
           "faceSkin": "Yüz Cildi",
           "hair": "Saç",
           "iris": "İris ve Gözbebeği",
+          "legs": "Bacaklar",
           "lips": "Dudaklar",
+          "neck": "Boyun",
           "nose": "Burun",
-          "teeth": "Dişler"
+          "teeth": "Dişler",
+          "underEyes": "Göz Altı"
         },
         "generateTextMask": "Maske Oluştur",
         "invertComponent": "Bileşeni Ters Çevir",

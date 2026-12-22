@@ -507,6 +507,26 @@
         "resetPanelLayout": "Återställ till standard",
         "resetSectionSettings": "Återställ inställningar för {{section}}"
       },
+      "face": {
+        "all": "Alla",
+        "body": "Kroppshud",
+        "brighten": "Ljusa upp huden",
+        "brown": "Brun",
+        "cheeks": "Rouge",
+        "coral": "Korall",
+        "even": "Jämna ut hudton",
+        "eyes": "Ljusa upp ögonen",
+        "lips": "Läppfärg",
+        "noFaces": "Inga ansikten hittades",
+        "patch": "Ansikte {{number}}",
+        "pink": "Rosa",
+        "red": "Röd",
+        "smooth": "Släta ut huden",
+        "teeth": "Vitare tänder",
+        "texture": "Behåll textur",
+        "title": "Ansikte",
+        "underEyes": "Mörka ringar"
+      },
       "sections": {
         "basic": "Grundläggande",
         "color": "Färg",
@@ -875,15 +895,20 @@
         "componentPropertiesTitle": "Egenskaper för {{name}}",
         "copySectionSettings": "Kopiera inställningar för {{section}}",
         "faceParts": {
+          "arms": "Armar & axlar",
           "bodySkin": "Hud på kroppen",
+          "cheeks": "Kinder",
           "eyebrows": "Ögonbryn",
           "eyeWhites": "Ögonvitor",
           "faceSkin": "Hud i ansiktet",
           "hair": "Hår",
           "iris": "Iris och pupill",
+          "legs": "Ben",
           "lips": "Läppar",
+          "neck": "Hals",
           "nose": "Näsa",
-          "teeth": "Tänder"
+          "teeth": "Tänder",
+          "underEyes": "Under ögonen"
         },
         "generateTextMask": "Generera mask",
         "invertComponent": "Invertera komponent",

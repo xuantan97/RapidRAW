@@ -1,6 +1,6 @@
 use crate::ai::processing::{CachedDepthMap, Esam3Features, ImageEmbeddings};
 use crate::effects::maps::EffectMapKind;
-use crate::masks::face::FaceAnalysis;
+use crate::masks::face::{BodyRegions, FaceAnalysis};
 use anyhow::Result;
 use ndarray::{Array, IxDyn};
 use once_cell::sync::OnceCell;
@@ -344,6 +344,7 @@ pub enum AiMaskModel {
     Sky,
     Text,
     Face,
+    Body,
     Depth,
 }
 
@@ -368,6 +369,15 @@ impl AiMaskModel {
                 ESAM3_IMAGE_ENCODER_ASSET,
                 ESAM3_DECODER_ASSET,
                 ESAM3_FACE_PROMPT_ASSET,
+                FACE_LANDMARKS_ASSET,
+                FACE_SEGMENTER_ASSET,
+            ],
+            AiMaskModel::Body => &[
+                ESAM3_IMAGE_ENCODER_ASSET,
+                ESAM3_DECODER_ASSET,
+                ESAM3_FACE_PROMPT_ASSET,
+                ESAM3_TEXT_ENCODER_ASSET,
+                CLIP_TOKENIZER_ASSET,
                 FACE_LANDMARKS_ASSET,
                 FACE_SEGMENTER_ASSET,
             ],
@@ -425,6 +435,13 @@ impl AiModels {
             AiMaskModel::Face => &[
                 Self::esam3_image_encoder,
                 Self::esam3_decoder,
+                Self::face_landmarks,
+                Self::face_segmenter,
+            ],
+            AiMaskModel::Body => &[
+                Self::esam3_image_encoder,
+                Self::esam3_decoder,
+                Self::esam3_text_encoder,
                 Self::face_landmarks,
                 Self::face_segmenter,
             ],
@@ -1607,6 +1624,7 @@ pub struct AiState {
     pub embeddings: Option<ImageEmbeddings>,
     pub esam3_features: Option<Arc<Esam3Features>>,
     pub face_analysis: Option<Arc<FaceAnalysis>>,
+    pub body_regions: Option<Arc<BodyRegions>>,
     pub depth_map: Option<CachedDepthMap>,
 }
 

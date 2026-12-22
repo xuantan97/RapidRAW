@@ -591,6 +591,26 @@
         "resetPanelLayout": "Сбросить по умолчанию",
         "resetSectionSettings": "Сбросить настройки раздела «{{section}}»"
       },
+      "face": {
+        "all": "Все",
+        "body": "Кожа тела",
+        "brighten": "Осветлить кожу",
+        "brown": "Коричневый",
+        "cheeks": "Румяна",
+        "coral": "Коралловый",
+        "even": "Выровнять тон",
+        "eyes": "Осветлить глаза",
+        "lips": "Цвет губ",
+        "noFaces": "Лица не найдены",
+        "patch": "Лицо {{number}}",
+        "pink": "Розовый",
+        "red": "Красный",
+        "smooth": "Сгладить кожу",
+        "teeth": "Отбелить зубы",
+        "texture": "Сохранить текстуру",
+        "title": "Лицо",
+        "underEyes": "Круги под глазами"
+      },
       "sections": {
         "basic": "Основные",
         "color": "Цвет",
@@ -973,15 +993,20 @@
         "componentPropertiesTitle": "Свойства компонента {{name}}",
         "copySectionSettings": "Копировать настройки раздела {{section}}",
         "faceParts": {
+          "arms": "Руки и плечи",
           "bodySkin": "Кожа тела",
+          "cheeks": "Щёки",
           "eyebrows": "Брови",
           "eyeWhites": "Белки глаз",
           "faceSkin": "Кожа лица",
           "hair": "Волосы",
           "iris": "Радужка и зрачок",
+          "legs": "Ноги",
           "lips": "Губы",
+          "neck": "Шея",
           "nose": "Нос",
-          "teeth": "Зубы"
+          "teeth": "Зубы",
+          "underEyes": "Под глазами"
         },
         "generateTextMask": "Создать маску",
         "invertComponent": "Инвертировать компонент",

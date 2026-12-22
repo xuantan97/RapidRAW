@@ -549,6 +549,26 @@
         "resetPanelLayout": "Ripristina Predefiniti",
         "resetSectionSettings": "Ripristina Impostazioni {{section}}"
       },
+      "face": {
+        "all": "Tutti",
+        "body": "Pelle del corpo",
+        "brighten": "Schiarisci pelle",
+        "brown": "Marrone",
+        "cheeks": "Fard",
+        "coral": "Corallo",
+        "even": "Uniforma tono",
+        "eyes": "Illumina occhi",
+        "lips": "Colore labbra",
+        "noFaces": "Nessun volto trovato",
+        "patch": "Volto {{number}}",
+        "pink": "Rosa",
+        "red": "Rosso",
+        "smooth": "Leviga pelle",
+        "teeth": "Sbianca denti",
+        "texture": "Mantieni texture",
+        "title": "Volto",
+        "underEyes": "Occhiaie"
+      },
       "sections": {
         "basic": "Base",
         "color": "Colore",
@@ -924,15 +944,20 @@
         "componentPropertiesTitle": "Proprietà {{name}}",
         "copySectionSettings": "Copia Impostazioni {{section}}",
         "faceParts": {
+          "arms": "Braccia e spalle",
           "bodySkin": "Pelle del corpo",
+          "cheeks": "Guance",
           "eyebrows": "Sopracciglia",
           "eyeWhites": "Bianco oculare",
           "faceSkin": "Pelle del viso",
           "hair": "Capelli",
           "iris": "Iride e pupilla",
+          "legs": "Gambe",
           "lips": "Labbra",
+          "neck": "Collo",
           "nose": "Naso",
-          "teeth": "Denti"
+          "teeth": "Denti",
+          "underEyes": "Sotto gli occhi"
         },
         "generateTextMask": "Genera maschera",
         "invertComponent": "Inverti Componente",

@@ -34,6 +34,7 @@ const FIELD_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rg32Float;
 const FILL_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm;
 const FILL_CACHE_ENTRIES: usize = 16;
 const LOOKUP_SPACING: f64 = 16.0;
+const FAINT: f32 = 0.02;
 const SAMPLED_STRING: usize = 4096;
 const WORKING_PRIMARIES: &str = "rec2020";
 
@@ -479,6 +480,19 @@ fn working_rect(space: &LiveSpace, ((x, y), (width, height)): Rect, pad: f64) ->
     Some(((x.0, y.0), (x.1, y.1)))
 }
 
+fn used_spans(used: &[bool], gap: usize) -> Vec<(usize, usize)> {
+    let mut spans: Vec<(usize, usize)> = Vec::new();
+    for index in (0..used.len()).filter(|index| used[*index]) {
+        match spans.last_mut() {
+            Some((start, length)) if index - (*start + *length) < gap => {
+                *length = index + 1 - *start;
+            }
+            _ => spans.push((index, 1)),
+        }
+    }
+    spans
+}
+
 struct Brush {
     to_mask: Affine,
     size: (u32, u32),
@@ -522,6 +536,59 @@ impl Brush {
         ))
     }
 
+    fn pieces(&self, origin: (u32, u32), gap: usize) -> Vec<(Self, Rect)> {
+        let width = self.size.0 as usize;
+        let mut whole = vec![((0, 0), (width, self.size.1 as usize))];
+        let mut found = Vec::new();
+        while let Some(((x, y), (w, h))) = whole.pop() {
+            let mut columns = vec![false; w];
+            let mut rows = vec![false; h];
+            for (row, used) in rows.iter_mut().enumerate() {
+                let start = (y + row) * width + x;
+                for (column, alpha) in self.alpha[start..start + w].iter().enumerate() {
+                    if *alpha > FAINT {
+                        *used = true;
+                        columns[column] = true;
+                    }
+                }
+            }
+            let (columns, rows) = (used_spans(&columns, gap), used_spans(&rows, gap));
+            let parts = columns.len() * rows.len();
+            for &(left, across) in &columns {
+                for &(top, down) in &rows {
+                    let part = ((x + left, y + top), (across, down));
+                    if parts == 1 {
+                        found.push(part);
+                    } else {
+                        whole.push(part);
+                    }
+                }
+            }
+        }
+        found
+            .into_iter()
+            .map(|((x, y), (w, h))| {
+                let mut to_mask = self.to_mask;
+                to_mask[0][2] -= x as f64;
+                to_mask[1][2] -= y as f64;
+                let size = (w as u32, h as u32);
+                let piece = Self {
+                    to_mask,
+                    size,
+                    alpha: self
+                        .alpha
+                        .chunks_exact(width)
+                        .skip(y)
+                        .take(h)
+                        .flat_map(|row| &row[x..x + w])
+                        .copied()
+                        .collect(),
+                };
+                (piece, ((origin.0 + x as u32, origin.1 + y as u32), size))
+            })
+            .collect()
+    }
+
     fn alpha_at(&self, at: (f64, f64)) -> f32 {
         let (width, height) = (self.size.0 as i64, self.size.1 as i64);
         bilinear(apply(&self.to_mask, at), |x, y| {
@@ -534,6 +601,7 @@ impl Brush {
     }
 }
 
+#[derive(Clone, Copy)]
 struct Tone {
     radius: u32,
     sigma: f32,
@@ -587,18 +655,21 @@ struct Op {
 }
 
 impl Op {
-    fn new(json: &Value, space: &LiveSpace) -> Option<Self> {
-        let patch = LivePatch::deserialize(json).ok()?;
+    fn new(json: &Value, space: &LiveSpace) -> Vec<Self> {
+        let Ok(patch) = LivePatch::deserialize(json) else {
+            return Vec::new();
+        };
         if !patch.visible {
-            return None;
+            return Vec::new();
         }
-        match kind_of(json) {
+        let single = match kind_of(json) {
             Some(Kind::Clone | Kind::Heal) => Self::stamp(&patch, space, is_tracked(json)),
             Some(Kind::Retouch) if space.pixels == Pixels::Mask => None,
-            Some(Kind::Retouch) => Self::retouch(&patch, space),
+            Some(Kind::Retouch) => return Self::retouch(&patch, space).unwrap_or_default(),
             Some(Kind::Liquify) => Self::liquify(&patch, space),
             None => Self::fill(json, &patch, space),
-        }
+        };
+        single.into_iter().collect()
     }
 
     fn fill(json: &Value, patch: &LivePatch, space: &LiveSpace) -> Option<Self> {
@@ -823,7 +894,7 @@ impl Op {
         })
     }
 
-    fn retouch(patch: &LivePatch, space: &LiveSpace) -> Option<Self> {
+    fn retouch(patch: &LivePatch, space: &LiveSpace) -> Option<Vec<Self>> {
         if space.pixels == Pixels::Mask {
             return None;
         }
@@ -844,25 +915,44 @@ impl Op {
             .filter(|line| line.tool != "eraser")
             .map(|line| line.brush_size / 2.0)
             .fold(0.0_f32, f32::max);
-        let radius = (brush_radius * (0.03 + 0.08 * strength))
-            .clamp(2.0, 48.0)
-            .round();
+        let face_size = sub.parameters["faceSize"].as_f64().map(|size| size as f32);
+        let radius = match face_size {
+            Some(size) => size * (0.008 + 0.012 * strength),
+            None => brush_radius * (0.03 + 0.08 * strength),
+        }
+        .clamp(2.0, 48.0)
+        .round();
         let scale = space.scale as f32;
         let tone = Tone {
             radius: (radius * scale).round().max(1.0) as u32,
             sigma: (radius * 0.15).clamp(0.8, 3.0) * scale,
             eps: (0.008 + 0.032 * strength).powi(2),
-            texture: 1.0 - 0.3 * strength,
+            texture: sub.parameters["texture"]
+                .as_f64()
+                .map_or(1.0 - 0.3 * strength, |texture| texture as f32 / 100.0),
             amount,
         };
         let pad = 2.0 * tone.radius as f64 + (3.0 * tone.sigma as f64).ceil() + 1.0;
-        let (brush, rect) = Brush::new(patch, &lines_of(patch), space)?;
-        let (origin, size) = working_rect(space, rect, pad)?;
-        Some(Self {
-            origin,
-            size,
-            effect: Effect::Retouch { brush, tone },
-        })
+        let pieces = match face_size {
+            Some(_) => {
+                let (brush, rect) = Brush::over(patch, ((0, 0), space.extent), space)?;
+                brush.pieces(rect.0, pad as usize + 2)
+            }
+            None => vec![Brush::new(patch, &lines_of(patch), space)?],
+        };
+        Some(
+            pieces
+                .into_iter()
+                .filter_map(|(brush, rect)| {
+                    let (origin, size) = working_rect(space, rect, pad)?;
+                    Some(Self {
+                        origin,
+                        size,
+                        effect: Effect::Retouch { brush, tone },
+                    })
+                })
+                .collect(),
+        )
     }
 
     fn liquify(patch: &LivePatch, space: &LiveSpace) -> Option<Self> {
@@ -1314,7 +1404,7 @@ impl LiveRetouch {
         let list: Vec<Op> = patches
             .iter()
             .filter(|patch| renders(patch))
-            .filter_map(|patch| Op::new(patch, space))
+            .flat_map(|patch| Op::new(patch, space))
             .collect();
         (!list.is_empty()).then(|| Self {
             list,

@@ -5,6 +5,7 @@ import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import CollapsibleSection from '../../ui/CollapsibleSection';
 import AdjustmentSection from '../../adjustments/AdjustmentSection';
+import FaceSection from '../../adjustments/Face';
 import ConnectedWaveform from '../editor/ConnectedWaveform';
 import Resizer from '../../ui/Resizer';
 import PanelHeader from '../../ui/PanelHeader';
@@ -30,6 +31,7 @@ import { useSettingsStore } from '../../../store/useSettingsStore';
 import { getOpenImageDefaults } from '../../../utils/developDefaults';
 import { useUIStore } from '../../../store/useUIStore';
 import { buildAutoAdjustModeOptions, useEditorActions } from '../../../hooks/useEditorActions';
+import { useVideoKind } from '../../../store/videoIntegration';
 import { useWaveformControls } from '../../../hooks/useWaveformControls';
 import { useShortcut } from '../../../hooks/useShortcuts';
 import type { ParseKeys } from 'i18next';
@@ -46,6 +48,7 @@ function AdjustmentSectionContent(props: {
 
 export default function Controls() {
   const { t } = useTranslation();
+  const isVideo = useVideoKind() !== 'none';
   const analyticsShortcut = useShortcut('toggle_analytics');
   const { showContextMenu } = useContextMenu();
   const { isResizingWaveform, onToggleWaveform, setActiveWaveformChannel, handleWaveformResize } =
@@ -285,36 +288,39 @@ export default function Controls() {
 
       <div className="grow overflow-y-scroll p-3 flex flex-col gap-2">
         {selectedImage ? (
-          visibleSections.map((sectionName: string) => {
-            const title = t(`editor.adjustments.sections.${sectionName}` as ParseKeys);
+          <>
+            {visibleSections.map((sectionName: string) => {
+              const title = t(`editor.adjustments.sections.${sectionName}` as ParseKeys);
 
-            return (
-              <div className="shrink-0 group" key={sectionName}>
-                <CollapsibleSection
-                  isContentVisible={isToolActive(activeTools, sectionName)}
-                  isOpen={collapsibleSectionsState[sectionName as keyof typeof collapsibleSectionsState]}
-                  onContextMenu={(e: any) => handleSectionContextMenu(e, sectionName)}
-                  onToggle={() => handleToggleSection(sectionName)}
-                  onToggleVisibility={() => handleToggleVisibility(sectionName)}
-                  title={title}
-                >
-                  <AdjustmentSectionContent
-                    sectionName={sectionName}
-                    activeTools={activeTools}
-                    onToggleTool={handleToggleVisibility}
-                    setAdjustments={setAdjustments}
-                    theme={theme}
-                    handleLutSelect={handleLutSelect}
-                    appSettings={appSettings}
-                    asShotWhiteBalance={selectedImage.asShotWhiteBalance}
-                    isWbPickerActive={isWbPickerActive}
-                    toggleWbPicker={toggleWbPicker}
-                    onDragStateChange={onDragStateChange}
-                  />
-                </CollapsibleSection>
-              </div>
-            );
-          })
+              return (
+                <div className="shrink-0 group" key={sectionName}>
+                  <CollapsibleSection
+                    isContentVisible={isToolActive(activeTools, sectionName)}
+                    isOpen={collapsibleSectionsState[sectionName as keyof typeof collapsibleSectionsState]}
+                    onContextMenu={(e: any) => handleSectionContextMenu(e, sectionName)}
+                    onToggle={() => handleToggleSection(sectionName)}
+                    onToggleVisibility={() => handleToggleVisibility(sectionName)}
+                    title={title}
+                  >
+                    <AdjustmentSectionContent
+                      sectionName={sectionName}
+                      activeTools={activeTools}
+                      onToggleTool={handleToggleVisibility}
+                      setAdjustments={setAdjustments}
+                      theme={theme}
+                      handleLutSelect={handleLutSelect}
+                      appSettings={appSettings}
+                      asShotWhiteBalance={selectedImage.asShotWhiteBalance}
+                      isWbPickerActive={isWbPickerActive}
+                      toggleWbPicker={toggleWbPicker}
+                      onDragStateChange={onDragStateChange}
+                    />
+                  </CollapsibleSection>
+                </div>
+              );
+            })}
+            {!isVideo && <FaceSection onDragStateChange={onDragStateChange} />}
+          </>
         ) : (
           <div className="flex items-center justify-center h-full">
             <Text

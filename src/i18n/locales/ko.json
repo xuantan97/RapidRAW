@@ -507,6 +507,26 @@
         "resetPanelLayout": "기본값으로 초기화",
         "resetSectionSettings": "{{section}} 설정 초기화"
       },
+      "face": {
+        "all": "전체",
+        "body": "몸 피부",
+        "brighten": "피부 밝게",
+        "brown": "브라운",
+        "cheeks": "볼터치",
+        "coral": "코랄",
+        "even": "피부톤 균일",
+        "eyes": "눈 밝게",
+        "lips": "입술 색",
+        "noFaces": "얼굴을 찾을 수 없음",
+        "patch": "얼굴 {{number}}",
+        "pink": "핑크",
+        "red": "레드",
+        "smooth": "피부 부드럽게",
+        "teeth": "치아 미백",
+        "texture": "질감 유지",
+        "title": "얼굴",
+        "underEyes": "다크서클"
+      },
       "sections": {
         "basic": "기본",
         "color": "색상",
@@ -875,15 +895,20 @@
         "componentPropertiesTitle": "{{name}} 속성",
         "copySectionSettings": "{{section}} 설정 복사",
         "faceParts": {
+          "arms": "팔과 어깨",
           "bodySkin": "몸 피부",
+          "cheeks": "볼",
           "eyebrows": "눈썹",
           "eyeWhites": "흰자위",
           "faceSkin": "얼굴 피부",
           "hair": "머리카락",
           "iris": "홍채 및 동공",
+          "legs": "다리",
           "lips": "입술",
+          "neck": "목",
           "nose": "코",
-          "teeth": "치아"
+          "teeth": "치아",
+          "underEyes": "눈 밑"
         },
         "generateTextMask": "마스크 생성",
         "invertComponent": "구성 요소 반전",

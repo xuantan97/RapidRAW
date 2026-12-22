@@ -42,7 +42,21 @@ const resettingPatchCache = async <T>(command: string, args?: Record<string, unk
   }
 };
 
-export const loadImage = <T>(path: string) => resettingPatchCache<T>(Invokes.LoadImage, { path });
+let latestLoad: Promise<unknown> = Promise.resolve();
+
+export const loadImage = <T>(path: string) => {
+  const load = resettingPatchCache<T>(Invokes.LoadImage, { path });
+  latestLoad = load;
+  return load;
+};
+
+export const originalLoaded = async () => {
+  let load;
+  do {
+    load = latestLoad;
+    await load;
+  } while (load !== latestLoad);
+};
 
 export const clearSessionCaches = () => resettingPatchCache<void>('clear_session_caches');
 

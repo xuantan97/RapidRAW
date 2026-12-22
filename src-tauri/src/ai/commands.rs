@@ -26,7 +26,8 @@ use crate::app::settings::load_settings;
 use crate::app::state::{AiTaskGuard, AppState, LoadedImage};
 use crate::effects::maps::EffectMapKind;
 use crate::masks::face::{
-    FaceAnalysis, FacePart, FittedFace, analyze_faces, compose_face_mask, fit_faces,
+    BodyRegions, FaceAnalysis, FaceInfo, FacePart, FittedFace, analyze_faces, compose_face_mask,
+    fit_faces,
 };
 use crate::render::cache_utils::calculate_geometry_hash;
 use crate::render::preview::get_cached_full_warped_image;
@@ -35,6 +36,8 @@ const NO_FOREGROUND_FOUND: &str = "No foreground found";
 const NO_SKY_FOUND: &str = "No sky found";
 const NO_MATCH_FOUND: &str = "No match found for";
 const NO_FACES_FOUND: &str = "No faces found";
+const BODY_PROMPTS: [&str; 4] = ["neck", "arm", "hand", "leg"];
+const MIN_REGION_DIVISOR: usize = 20_000;
 const NO_RESULT_ERRORS: [&str; 4] = [
     NO_FOREGROUND_FOUND,
     NO_SKY_FOUND,
@@ -257,6 +260,27 @@ pub fn generate_sky_mask(
     })
 }
 
+fn text_mask(
+    models: &AiModels,
+    features: &Esam3Features,
+    warped_image: &DynamicImage,
+    prompt: &str,
+) -> Result<Option<GrayImage>, String> {
+    let text_prompt = models
+        .esam3_text_prompt(prompt)
+        .map_err(|e| e.to_string())?;
+    run_esam3_zoomed_decoder(
+        &*models.esam3_image_encoder().map_err(|e| e.to_string())?,
+        &*models.esam3_decoder().map_err(|e| e.to_string())?,
+        features,
+        &text_prompt,
+        warped_image,
+        ESAM3_TEXT_SCORE_THRESHOLD,
+        ESAM3_TEXT_REFINE_EPS,
+    )
+    .map_err(|e| e.to_string())
+}
+
 pub fn generate_text_mask(
     ai_state: &Mutex<Option<AiState>>,
     models: &AiModels,
@@ -267,20 +291,8 @@ pub fn generate_text_mask(
     ai_source: Option<String>,
 ) -> Result<AiTextMaskParameters, String> {
     let features = cached_esam3_features(ai_state, models, cache_key, warped_image)?;
-    let text_prompt = models
-        .esam3_text_prompt(prompt)
-        .map_err(|e| e.to_string())?;
-    let mask = run_esam3_zoomed_decoder(
-        &*models.esam3_image_encoder().map_err(|e| e.to_string())?,
-        &*models.esam3_decoder().map_err(|e| e.to_string())?,
-        &features,
-        &text_prompt,
-        warped_image,
-        ESAM3_TEXT_SCORE_THRESHOLD,
-        ESAM3_TEXT_REFINE_EPS,
-    )
-    .map_err(|e| e.to_string())?
-    .ok_or_else(|| format!("{} \"{}\"", NO_MATCH_FOUND, prompt.trim()))?;
+    let mask = text_mask(models, &features, warped_image, prompt)?
+        .ok_or_else(|| format!("{} \"{}\"", NO_MATCH_FOUND, prompt.trim()))?;
 
     Ok(AiTextMaskParameters {
         prompt: prompt.to_string(),
@@ -359,12 +371,55 @@ fn cached_face_analysis(
     Ok(analysis)
 }
 
+fn cached_body_regions(
+    ai_state: &Mutex<Option<AiState>>,
+    models: &AiModels,
+    analysis: &FaceAnalysis,
+    warped_image: &DynamicImage,
+) -> Result<Arc<BodyRegions>, String> {
+    if let Some(cached) = ai_state
+        .lock()
+        .unwrap()
+        .as_ref()
+        .and_then(|s| s.body_regions.clone())
+        .filter(|cached| cached.path_hash == analysis.path_hash)
+    {
+        return Ok(cached);
+    }
+
+    let features = cached_esam3_features(ai_state, models, &analysis.path_hash, warped_image)?;
+    let mut masks = [None, None, None, None];
+    for (mask, prompt) in masks.iter_mut().zip(BODY_PROMPTS) {
+        *mask = text_mask(models, &features, warped_image, prompt)?;
+    }
+    let regions = Arc::new(BodyRegions::new(analysis, warped_image.dimensions(), masks));
+
+    if let Some(state) = ai_state.lock().unwrap().as_mut() {
+        state.body_regions = Some(regions.clone());
+    }
+    Ok(regions)
+}
+
+pub fn face_mask_model(parts: &[String]) -> AiMaskModel {
+    if parts
+        .iter()
+        .filter_map(|part| FacePart::from_id(part))
+        .any(FacePart::is_body_region)
+    {
+        AiMaskModel::Body
+    } else {
+        AiMaskModel::Face
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
 pub fn generate_face_mask(
     ai_state: &Mutex<Option<AiState>>,
     models: &AiModels,
     cache_key: &str,
     warped_image: &DynamicImage,
     parts: &[String],
+    face_index: Option<usize>,
     transform: MaskTransform,
     ai_source: Option<String>,
 ) -> Result<AiFaceMaskParameters, String> {
@@ -373,10 +428,25 @@ pub fn generate_face_mask(
         return Err(NO_FACES_FOUND.to_string());
     }
     let face_parts: Vec<FacePart> = parts.iter().filter_map(|p| FacePart::from_id(p)).collect();
-    let mask = compose_face_mask(warped_image, &analysis, &face_parts);
+    let has_regions = face_parts.iter().any(|part| part.is_body_region());
+    let regions = has_regions
+        .then(|| cached_body_regions(ai_state, models, &analysis, warped_image))
+        .transpose()?;
+    let mask = compose_face_mask(
+        warped_image,
+        &analysis,
+        &face_parts,
+        face_index,
+        regions.as_deref(),
+    );
+    let covered = mask.as_raw().iter().filter(|&&v| v > 127).count();
+    if has_regions && covered < mask.as_raw().len() / MIN_REGION_DIVISOR {
+        return Err(format!("{} \"{}\"", NO_MATCH_FOUND, parts.join(", ")));
+    }
 
     Ok(AiFaceMaskParameters {
         parts: parts.to_vec(),
+        face_index,
         mask_data_base64: Some(encode_to_base64_png(&mask)?),
         rotation: Some(transform.rotation),
         flip_horizontal: Some(transform.flip_horizontal),
@@ -741,12 +811,45 @@ pub async fn generate_ai_text_mask(
     Ok(params)
 }
 
+#[tauri::command]
+pub async fn detect_ai_faces(
+    js_adjustments: serde_json::Value,
+    path: String,
+    orientation_steps: u8,
+    state: tauri::State<'_, AppState>,
+    app_handle: tauri::AppHandle,
+) -> Result<Vec<FaceInfo>, String> {
+    let models = get_or_init_ai_models(
+        &app_handle,
+        &state.ai_state,
+        &state.ai_init_lock,
+        AiMaskModel::Face,
+    )
+    .await
+    .map_err(|e| e.to_string())?;
+    let warped_image = get_cached_full_warped_image(&state, &js_adjustments)?;
+    let analysis = cached_face_analysis(
+        &state.ai_state,
+        &models,
+        &ai_cache_key(&path, &js_adjustments),
+        &warped_image,
+        MaskTransform {
+            rotation: 0.0,
+            flip_horizontal: false,
+            flip_vertical: false,
+            orientation_steps,
+        },
+    )?;
+    Ok(analysis.infos())
+}
+
 #[allow(clippy::too_many_arguments)]
 #[tauri::command]
 pub async fn generate_ai_face_mask(
     js_adjustments: serde_json::Value,
     path: String,
     parts: Vec<String>,
+    face_index: Option<usize>,
     rotation: f32,
     flip_horizontal: bool,
     flip_vertical: bool,
@@ -762,7 +865,7 @@ pub async fn generate_ai_face_mask(
         &app_handle,
         &state.ai_state,
         &state.ai_init_lock,
-        AiMaskModel::Face,
+        face_mask_model(&parts),
     )
     .await
     .map_err(|e| e.to_string())?;
@@ -785,6 +888,7 @@ pub async fn generate_ai_face_mask(
             &ai_cache_key(&path, &js_adjustments),
             &warped_image,
             &parts,
+            face_index,
             transform,
             ai_source.clone(),
         )

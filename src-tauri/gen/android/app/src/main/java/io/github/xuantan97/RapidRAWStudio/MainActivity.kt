@@ -1,4 +1,4 @@
-package io.github.CyberTimon.RapidRAW
+package io.github.xuantan97.RapidRAWStudio
 
 import android.graphics.Color
 import android.os.Bundle

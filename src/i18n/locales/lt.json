@@ -591,6 +591,26 @@
         "resetPanelLayout": "Atstatyti į numatytąjį",
         "resetSectionSettings": "Atstatyti „{{section}}“ nustatymus"
       },
+      "face": {
+        "all": "Visi",
+        "body": "Kūno oda",
+        "brighten": "Šviesinti odą",
+        "brown": "Ruda",
+        "cheeks": "Skaistalai",
+        "coral": "Koralinė",
+        "even": "Vienodinti atspalvį",
+        "eyes": "Šviesinti akis",
+        "lips": "Lūpų spalva",
+        "noFaces": "Veidų nerasta",
+        "patch": "Veidas {{number}}",
+        "pink": "Rožinė",
+        "red": "Raudona",
+        "smooth": "Glotninti odą",
+        "teeth": "Balinti dantis",
+        "texture": "Išlaikyti tekstūrą",
+        "title": "Veidas",
+        "underEyes": "Paakių ratilai"
+      },
       "sections": {
         "basic": "Pagrindiniai",
         "color": "Spalva",
@@ -973,15 +993,20 @@
         "componentPropertiesTitle": "„{{name}}“ savybės",
         "copySectionSettings": "Kopijuoti „{{section}}“ nustatymus",
         "faceParts": {
+          "arms": "Rankos ir pečiai",
           "bodySkin": "Kūno oda",
+          "cheeks": "Skruostai",
           "eyebrows": "Antakiai",
           "eyeWhites": "Akių baltymai",
           "faceSkin": "Veido oda",
           "hair": "Plaukai",
           "iris": "Rainelė ir vyzdys",
+          "legs": "Kojos",
           "lips": "Lūpos",
+          "neck": "Kaklas",
           "nose": "Nosis",
-          "teeth": "Dantys"
+          "teeth": "Dantys",
+          "underEyes": "Po akimis"
         },
         "generateTextMask": "Generuoti kaukę",
         "invertComponent": "Invertuoti komponentą",

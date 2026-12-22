@@ -71,6 +71,11 @@ export const FACE_PARTS = [
   'teeth',
   'nose',
   'hair',
+  'cheeks',
+  'underEyes',
+  'neck',
+  'arms',
+  'legs',
 ] as const;
 export type FacePart = (typeof FACE_PARTS)[number];
 

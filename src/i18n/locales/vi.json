@@ -507,6 +507,26 @@
         "resetPanelLayout": "Về mặc định",
         "resetSectionSettings": "Đặt lại thiết lập {{section}}"
       },
+      "face": {
+        "all": "Tất cả",
+        "body": "Da cơ thể",
+        "brighten": "Sáng da",
+        "brown": "Đất",
+        "cheeks": "Má hồng",
+        "coral": "Cam",
+        "even": "Đều màu da",
+        "eyes": "Sáng mắt",
+        "lips": "Màu môi",
+        "noFaces": "Không thấy khuôn mặt nào",
+        "patch": "Khuôn mặt {{number}}",
+        "pink": "Hồng",
+        "red": "Đỏ",
+        "smooth": "Mịn da",
+        "teeth": "Trắng răng",
+        "texture": "Giữ vân da",
+        "title": "Khuôn mặt",
+        "underEyes": "Quầng mắt"
+      },
       "sections": {
         "basic": "Cơ bản",
         "color": "Màu",
@@ -875,15 +895,20 @@
         "componentPropertiesTitle": "Thuộc tính {{name}}",
         "copySectionSettings": "Sao chép thiết lập {{section}}",
         "faceParts": {
+          "arms": "Tay & vai",
           "bodySkin": "Da người",
+          "cheeks": "Má",
           "eyebrows": "Lông mày",
           "eyeWhites": "Lòng trắng mắt",
           "faceSkin": "Da mặt",
           "hair": "Tóc",
           "iris": "Mống mắt và con ngươi",
+          "legs": "Chân",
           "lips": "Môi",
+          "neck": "Cổ",
           "nose": "Mũi",
-          "teeth": "Răng"
+          "teeth": "Răng",
+          "underEyes": "Dưới mắt"
         },
         "generateTextMask": "Tạo mask",
         "invertComponent": "Đảo thành phần",

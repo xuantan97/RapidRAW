@@ -507,6 +507,26 @@
         "resetPanelLayout": "デフォルトに戻す",
         "resetSectionSettings": "{{section}}設定をリセット"
       },
+      "face": {
+        "all": "すべて",
+        "body": "体の肌",
+        "brighten": "肌を明るく",
+        "brown": "ブラウン",
+        "cheeks": "チーク",
+        "coral": "コーラル",
+        "even": "肌色を均一に",
+        "eyes": "目を明るく",
+        "lips": "唇の色",
+        "noFaces": "顔が見つかりません",
+        "patch": "顔 {{number}}",
+        "pink": "ピンク",
+        "red": "レッド",
+        "smooth": "肌をなめらかに",
+        "teeth": "歯を白く",
+        "texture": "質感を保持",
+        "title": "顔",
+        "underEyes": "目の下のクマ"
+      },
       "sections": {
         "basic": "基本",
         "color": "カラー",
@@ -875,15 +895,20 @@
         "componentPropertiesTitle": "{{name}} のプロパティ",
         "copySectionSettings": "{{section}}設定をコピー",
         "faceParts": {
+          "arms": "腕と肩",
           "bodySkin": "体の肌",
+          "cheeks": "頬",
           "eyebrows": "眉",
           "eyeWhites": "白目",
           "faceSkin": "顔の肌",
           "hair": "髪",
           "iris": "虹彩と瞳孔",
+          "legs": "脚",
           "lips": "唇",
+          "neck": "首",
           "nose": "鼻",
-          "teeth": "歯"
+          "teeth": "歯",
+          "underEyes": "目の下"
         },
         "generateTextMask": "マスクを生成",
         "invertComponent": "コンポーネントを反転",

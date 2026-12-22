@@ -507,6 +507,26 @@
         "resetPanelLayout": "重置为默认值",
         "resetSectionSettings": "重置 {{section}} 设置"
       },
+      "face": {
+        "all": "全部",
+        "body": "身体皮肤",
+        "brighten": "提亮皮肤",
+        "brown": "棕色",
+        "cheeks": "腮红",
+        "coral": "珊瑚色",
+        "even": "均匀肤色",
+        "eyes": "亮眼",
+        "lips": "唇色",
+        "noFaces": "未找到人脸",
+        "patch": "人脸 {{number}}",
+        "pink": "粉色",
+        "red": "红色",
+        "smooth": "平滑皮肤",
+        "teeth": "美白牙齿",
+        "texture": "保留纹理",
+        "title": "人脸",
+        "underEyes": "黑眼圈"
+      },
       "sections": {
         "basic": "基础",
         "color": "颜色",
@@ -875,15 +895,20 @@
         "componentPropertiesTitle": "{{name}} 属性",
         "copySectionSettings": "复制 {{section}} 设置",
         "faceParts": {
+          "arms": "手臂和肩部",
           "bodySkin": "身体皮肤",
+          "cheeks": "脸颊",
           "eyebrows": "眉毛",
           "eyeWhites": "眼白",
           "faceSkin": "面部皮肤",
           "hair": "头发",
           "iris": "虹膜和瞳孔",
+          "legs": "腿部",
           "lips": "嘴唇",
+          "neck": "颈部",
           "nose": "鼻子",
-          "teeth": "牙齿"
+          "teeth": "牙齿",
+          "underEyes": "眼下"
         },
         "generateTextMask": "生成蒙版",
         "invertComponent": "反转组件",

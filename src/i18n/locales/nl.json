@@ -507,6 +507,26 @@
         "resetPanelLayout": "Standaard herstellen",
         "resetSectionSettings": "{{section}} instellingen herstellen"
       },
+      "face": {
+        "all": "Alle",
+        "body": "Lichaamshuid",
+        "brighten": "Huid oplichten",
+        "brown": "Bruin",
+        "cheeks": "Blush",
+        "coral": "Koraal",
+        "even": "Huidtint egaliseren",
+        "eyes": "Ogen oplichten",
+        "lips": "Lipkleur",
+        "noFaces": "Geen gezichten gevonden",
+        "patch": "Gezicht {{number}}",
+        "pink": "Roze",
+        "red": "Rood",
+        "smooth": "Huid verzachten",
+        "teeth": "Tanden witter maken",
+        "texture": "Textuur behouden",
+        "title": "Gezicht",
+        "underEyes": "Donkere kringen"
+      },
       "sections": {
         "basic": "Basis",
         "color": "Kleur",
@@ -875,15 +895,20 @@
         "componentPropertiesTitle": "{{name}} eigenschappen",
         "copySectionSettings": "{{section}} instellingen kopiëren",
         "faceParts": {
+          "arms": "Armen & schouders",
           "bodySkin": "Lichaamshuid",
+          "cheeks": "Wangen",
           "eyebrows": "Wenkbrauwen",
           "eyeWhites": "Oogwit",
           "faceSkin": "Gezichtshuid",
           "hair": "Haar",
           "iris": "Iris en pupil",
+          "legs": "Benen",
           "lips": "Lippen",
+          "neck": "Nek",
           "nose": "Neus",
-          "teeth": "Tanden"
+          "teeth": "Tanden",
+          "underEyes": "Onder de ogen"
         },
         "generateTextMask": "Masker maken",
         "invertComponent": "Component omkeren",

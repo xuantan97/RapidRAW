@@ -549,6 +549,26 @@
         "resetPanelLayout": "Restablir per defecte",
         "resetSectionSettings": "Restablir ajustaments de {{section}}"
       },
+      "face": {
+        "all": "Totes",
+        "body": "Pell del cos",
+        "brighten": "Aclarir la pell",
+        "brown": "Marró",
+        "cheeks": "Color a les galtes",
+        "coral": "Corall",
+        "even": "Unificar el to",
+        "eyes": "Aclarir els ulls",
+        "lips": "Color de llavis",
+        "noFaces": "No s'ha trobat cap cara",
+        "patch": "Cara {{number}}",
+        "pink": "Rosa",
+        "red": "Vermell",
+        "smooth": "Suavitza la pell",
+        "teeth": "Blanquejar les dents",
+        "texture": "Conserva la textura",
+        "title": "Cara",
+        "underEyes": "Ulleres"
+      },
       "sections": {
         "basic": "Bàsic",
         "color": "Color",
@@ -924,15 +944,20 @@
         "componentPropertiesTitle": "Propietats de {{name}}",
         "copySectionSettings": "Copiar ajustaments de {{section}}",
         "faceParts": {
+          "arms": "Braços i espatlles",
           "bodySkin": "Pell del cos",
+          "cheeks": "Galtes",
           "eyebrows": "Celles",
           "eyeWhites": "Blanc dels ulls",
           "faceSkin": "Pell de la cara",
           "hair": "Cabell",
           "iris": "Iris i pupil·la",
+          "legs": "Cames",
           "lips": "Llavis",
+          "neck": "Coll",
           "nose": "Nas",
-          "teeth": "Dents"
+          "teeth": "Dents",
+          "underEyes": "Sota els ulls"
         },
         "generateTextMask": "Generar màscara",
         "invertComponent": "Invertir component",

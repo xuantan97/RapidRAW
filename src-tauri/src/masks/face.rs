@@ -7,6 +7,7 @@ use ndarray::Array4;
 use ort::session::Session;
 use ort::value::Tensor;
 use rayon::prelude::*;
+use serde::Serialize;
 
 use crate::ai::guided_filter::fast_color_guided_filter;
 
@@ -35,6 +36,14 @@ const CROP_MARGIN_BOTTOM: f32 = 1.2;
 const WORK_SIZE: f32 = 768.0;
 const OVAL_EXPANSION: f32 = 1.12;
 const OVAL_SOFTNESS: f32 = 0.03;
+const CHEEK_SOFTNESS: f32 = 0.05;
+const UNDER_EYE_SOFTNESS: f32 = 0.015;
+const NECK_OFFSET: f32 = 0.7;
+const NECK_RADIUS: [f32; 2] = [0.4, 0.3];
+const BARE_LEG_REACH: f32 = 0.6;
+const BARE_LEG_SHARE: [f32; 2] = [0.35, 0.55];
+const LEGS_ABOVE: [f32; 2] = [1.5, 2.0];
+const LEGS_BELOW: [f32; 2] = [5.4, 5.8];
 const EDGE_FADE: f32 = 0.03;
 const REFINE_DIVISOR: f32 = 60.0;
 const REFINE_EPS: f32 = 0.001;
@@ -64,6 +73,12 @@ const FACE_OVAL: [usize; 36] = [
     10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152,
     148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109,
 ];
+const RIGHT_CHEEK: [usize; 8] = [116, 117, 118, 101, 36, 205, 187, 123];
+const LEFT_CHEEK: [usize; 8] = [345, 346, 347, 330, 266, 425, 411, 352];
+const RIGHT_UNDER_EYE: [usize; 13] = [25, 110, 24, 23, 22, 26, 112, 121, 120, 119, 118, 228, 31];
+const LEFT_UNDER_EYE: [usize; 13] = [
+    255, 339, 254, 253, 252, 256, 341, 350, 349, 348, 347, 448, 261,
+];
 const LEFT_IRIS: [usize; 5] = [473, 474, 475, 476, 477];
 const RIGHT_IRIS: [usize; 5] = [468, 469, 470, 471, 472];
 
@@ -78,6 +93,11 @@ pub enum FacePart {
     Teeth,
     Nose,
     Hair,
+    Cheeks,
+    UnderEyes,
+    Neck,
+    Arms,
+    Legs,
 }
 
 impl FacePart {
@@ -92,8 +112,21 @@ impl FacePart {
             "teeth" => Some(FacePart::Teeth),
             "nose" => Some(FacePart::Nose),
             "hair" => Some(FacePart::Hair),
+            "cheeks" => Some(FacePart::Cheeks),
+            "underEyes" => Some(FacePart::UnderEyes),
+            "neck" => Some(FacePart::Neck),
+            "arms" => Some(FacePart::Arms),
+            "legs" => Some(FacePart::Legs),
             _ => None,
         }
+    }
+
+    pub fn is_body_region(self) -> bool {
+        matches!(self, FacePart::Neck | FacePart::Arms | FacePart::Legs)
+    }
+
+    fn is_body(self) -> bool {
+        self == FacePart::BodySkin || self.is_body_region()
     }
 }
 
@@ -139,6 +172,29 @@ pub struct FaceAnalysis {
     pub path_hash: String,
     pub faces: Vec<DetectedFace>,
     body: Vec<(FaceFrame, Vec<f32>)>,
+}
+
+#[derive(Serialize)]
+pub struct FaceInfo {
+    index: usize,
+    center: [f32; 2],
+    size: f32,
+    angle: f32,
+}
+
+impl FaceAnalysis {
+    pub fn infos(&self) -> Vec<FaceInfo> {
+        self.faces
+            .iter()
+            .enumerate()
+            .map(|(index, face)| FaceInfo {
+                index,
+                center: face.center,
+                size: face.size,
+                angle: face.angle,
+            })
+            .collect()
+    }
 }
 
 fn inside(x: f32, y: f32, width: usize, height: usize) -> bool {
@@ -453,6 +509,9 @@ pub fn analyze_faces(
             skin,
         });
     }
+    analysis
+        .faces
+        .sort_by(|a, b| a.center[0].total_cmp(&b.center[0]));
     if !analysis.faces.is_empty() {
         let frame = FaceFrame {
             center: [width as f32 / 2.0, height as f32 / 2.0],
@@ -709,6 +768,35 @@ fn face_parts_mask(
         .map(|(&o, &i)| (o - i).max(0.0))
         .collect();
 
+    let soften = |mask: Vec<f32>, softness: f32| blurred(mask, w, h, size * softness);
+    let face_skin = || -> Vec<f32> {
+        let oval = scaled_polygon(&select(&FACE_OVAL), OVAL_EXPANSION);
+        let oval = soften(polygon_mask(w, h, &oval), OVAL_SOFTNESS);
+        let skin: Vec<f32> =
+            segment_probabilities(&face.segment_frame, &face.skin, w, h, x0, y0, scale)
+                .iter()
+                .zip(&oval)
+                .map(|(&s, &o)| s * o)
+                .collect();
+        let features = refine(
+            &work_rgb,
+            &pair(pair(brows.clone(), &eyes), &lips_outer),
+            fine_radius,
+        );
+        refine(&work_rgb, &sharpen(&skin), radius * 2)
+            .iter()
+            .zip(&features)
+            .map(|(&s, &f)| s * (1.0 - f))
+            .collect()
+    };
+    let on_skin = |mask: Vec<f32>, softness: f32| -> Vec<f32> {
+        soften(mask, softness)
+            .iter()
+            .zip(&face_skin())
+            .map(|(&m, &s)| m * s)
+            .collect()
+    };
+
     let mut combined = vec![0.0; w * h];
     for &part in parts {
         let mask = match part {
@@ -738,7 +826,7 @@ fn face_parts_mask(
                 &polygon_mask(w, h, &convex_hull(&select(&NOSE))),
                 radius * 2,
             ),
-            FacePart::BodySkin => continue,
+            FacePart::BodySkin | FacePart::Neck | FacePart::Arms | FacePart::Legs => continue,
             FacePart::Hair => refine(
                 &work_rgb,
                 &sharpen(&segment_probabilities(
@@ -752,32 +840,12 @@ fn face_parts_mask(
                 )),
                 radius * 2,
             ),
-            FacePart::FaceSkin => {
-                let oval = scaled_polygon(&select(&FACE_OVAL), OVAL_EXPANSION);
-                let oval = ImageBuffer::<Luma<f32>, Vec<f32>>::from_raw(
-                    w as u32,
-                    h as u32,
-                    polygon_mask(w, h, &oval),
-                )
-                .unwrap();
-                let oval = imageops::blur(&oval, (size * OVAL_SOFTNESS).max(0.5)).into_raw();
-                let skin: Vec<f32> =
-                    segment_probabilities(&face.segment_frame, &face.skin, w, h, x0, y0, scale)
-                        .iter()
-                        .zip(&oval)
-                        .map(|(&s, &o)| s * o)
-                        .collect();
-                let features = refine(
-                    &work_rgb,
-                    &pair(pair(brows.clone(), &eyes), &lips_outer),
-                    fine_radius,
-                );
-                refine(&work_rgb, &sharpen(&skin), radius * 2)
-                    .iter()
-                    .zip(&features)
-                    .map(|(&s, &f)| s * (1.0 - f))
-                    .collect()
-            }
+            FacePart::FaceSkin => face_skin(),
+            FacePart::Cheeks => on_skin(polygons(&LEFT_CHEEK, &RIGHT_CHEEK), CHEEK_SOFTNESS),
+            FacePart::UnderEyes => on_skin(
+                polygons(&LEFT_UNDER_EYE, &RIGHT_UNDER_EYE),
+                UNDER_EYE_SOFTNESS,
+            ),
         };
         maximum(&mut combined, &mask);
     }
@@ -832,48 +900,167 @@ fn segment_probabilities(
     values
 }
 
+fn body_probabilities(analysis: &FaceAnalysis, w: usize, h: usize, scale: f32) -> Vec<f32> {
+    let mut body = vec![0.0; w * h];
+    for (frame, grid) in &analysis.body {
+        maximum(
+            &mut body,
+            &segment_probabilities(frame, grid, w, h, 0, 0, scale),
+        );
+    }
+    sharpen(&body).iter().map(|v| v.clamp(0.0, 1.0)).collect()
+}
+
+fn blurred(values: Vec<f32>, w: usize, h: usize, sigma: f32) -> Vec<f32> {
+    let values = ImageBuffer::<Luma<f32>, Vec<f32>>::from_raw(w as u32, h as u32, values).unwrap();
+    imageops::blur(&values, sigma.max(0.5)).into_raw()
+}
+
+fn body_skin_mask(image: &DynamicImage, analysis: &FaceAnalysis) -> GrayImage {
+    let (width, height) = image.dimensions();
+    let scale = (BODY_WORK_SIZE / width.max(height) as f32).min(1.0);
+    let w = ((width as f32 * scale).round() as usize).max(1);
+    let h = ((height as f32 * scale).round() as usize).max(1);
+    let smallest_face = analysis
+        .faces
+        .iter()
+        .map(|face| face.size)
+        .fold(f32::MAX, f32::min);
+    let radius = (smallest_face * scale / BODY_REFINE_DIVISOR)
+        .clamp(BODY_REFINE_RADIUS[0], BODY_REFINE_RADIUS[1]);
+    fast_color_guided_filter(
+        &image.to_rgb8(),
+        &to_gray(&body_probabilities(analysis, w, h, scale), w, h),
+        radius.round() as usize,
+        REFINE_EPS,
+    )
+}
+
+fn upright(angle: f32) -> f32 {
+    (angle / FRAC_PI_2).round() * FRAC_PI_2
+}
+
+fn ramp(value: f32, start: f32, end: f32) -> f32 {
+    ((value - start) / (end - start)).clamp(0.0, 1.0)
+}
+
+pub struct BodyRegions {
+    pub path_hash: String,
+    neck: GrayImage,
+    arms: GrayImage,
+    legs: GrayImage,
+}
+
+impl BodyRegions {
+    pub fn new(
+        analysis: &FaceAnalysis,
+        (width, height): (u32, u32),
+        [neck, arm, hand, leg]: [Option<GrayImage>; 4],
+    ) -> Self {
+        let scale = (BODY_WORK_SIZE / width.max(height) as f32).min(1.0);
+        let w = ((width as f32 * scale).round() as usize).max(1);
+        let h = ((height as f32 * scale).round() as usize).max(1);
+        let shrink = |mask: Option<GrayImage>| match mask {
+            Some(mask) => from_gray(&imageops::thumbnail(&mask, w as u32, h as u32)),
+            None => vec![0.0; w * h],
+        };
+        let [neck, arm, hand, leg] = [neck, arm, hand, leg].map(shrink);
+        let leg: Vec<f32> = leg.iter().map(|&v| ramp(v, 0.5, 0.8)).collect();
+        let skin = body_probabilities(analysis, w, h, scale);
+        let reach = analysis.faces.iter().map(|face| face.size).sum::<f32>() * scale
+            / analysis.faces.len().max(1) as f32;
+        let bare = leg.iter().zip(&skin).map(|(l, s)| l * s).collect();
+        let bare = blurred(bare, w, h, reach * BARE_LEG_REACH);
+        let near_leg = blurred(leg.clone(), w, h, reach * BARE_LEG_REACH);
+        let mut regions = [(); 3].map(|_| vec![0.0; w * h]);
+        for i in 0..w * h {
+            let at = [(i % w) as f32 / scale, (i / w) as f32 / scale];
+            let mut near_neck = 0.0f32;
+            let mut nearest = (f32::MAX, 0.0f32);
+            for face in &analysis.faces {
+                let offset = [at[0] - face.center[0], at[1] - face.center[1]];
+                let [x, y] = rotate(offset, -face.angle).map(|v| v / face.size);
+                let distance = (x / NECK_RADIUS[0]).hypot((y - NECK_OFFSET) / NECK_RADIUS[1]);
+                near_neck = near_neck.max(1.0 - ramp(distance, 0.8, 1.2));
+                let [x, y] = rotate(offset, -upright(face.angle)).map(|v| v / face.size);
+                if y > 0.0 && x.abs() < nearest.0 {
+                    nearest = (x.abs(), y);
+                }
+            }
+            let neck = ramp(neck[i], 0.2, 0.6).max(near_neck) * (1.0 - hand[i]);
+            let bareness = bare[i] / near_leg[i].max(0.01);
+            let leg = leg[i]
+                * (1.0 - arm[i].max(hand[i]))
+                * ramp(bareness, BARE_LEG_SHARE[0], BARE_LEG_SHARE[1]);
+            let legs = (leg * ramp(nearest.1, LEGS_ABOVE[0], LEGS_ABOVE[1])).max(ramp(
+                nearest.1,
+                LEGS_BELOW[0],
+                LEGS_BELOW[1],
+            ));
+            regions[0][i] = neck;
+            regions[1][i] = (1.0 - neck) * (1.0 - legs);
+            regions[2][i] = (1.0 - neck) * legs;
+        }
+        let [neck, arms, legs] = regions.map(|region| to_gray(&region, w, h));
+        Self {
+            path_hash: analysis.path_hash.clone(),
+            neck,
+            arms,
+            legs,
+        }
+    }
+
+    fn part(&self, part: FacePart) -> Option<&GrayImage> {
+        match part {
+            FacePart::Neck => Some(&self.neck),
+            FacePart::Arms => Some(&self.arms),
+            FacePart::Legs => Some(&self.legs),
+            _ => None,
+        }
+    }
+}
+
 pub fn compose_face_mask(
     image: &DynamicImage,
     analysis: &FaceAnalysis,
     parts: &[FacePart],
+    face_index: Option<usize>,
+    regions: Option<&BodyRegions>,
 ) -> GrayImage {
     let (width, height) = image.dimensions();
     let mut mask = GrayImage::new(width, height);
-    if parts.contains(&FacePart::BodySkin) {
-        let scale = (BODY_WORK_SIZE / width.max(height) as f32).min(1.0);
-        let w = ((width as f32 * scale).round() as usize).max(1);
-        let h = ((height as f32 * scale).round() as usize).max(1);
-        let mut body = vec![0.0; w * h];
-        for (frame, grid) in &analysis.body {
-            maximum(
-                &mut body,
-                &segment_probabilities(frame, grid, w, h, 0, 0, scale),
-            );
+    if parts.iter().any(|part| part.is_body()) {
+        mask = body_skin_mask(image, analysis);
+        if !parts.contains(&FacePart::BodySkin) {
+            let mut wanted = GrayImage::new(width, height);
+            for region in parts
+                .iter()
+                .filter_map(|&part| regions.and_then(|r| r.part(part)))
+            {
+                let region =
+                    imageops::resize(region, width, height, imageops::FilterType::Triangle);
+                wanted
+                    .par_iter_mut()
+                    .zip(region.as_raw())
+                    .for_each(|(w, &r)| *w = w.saturating_add(r));
+            }
+            mask.par_iter_mut()
+                .zip(wanted.as_raw())
+                .for_each(|(m, &w)| *m = (*m as u32 * w as u32 / 255) as u8);
         }
-        let smallest_face = analysis
-            .faces
-            .iter()
-            .map(|face| face.size)
-            .fold(f32::MAX, f32::min);
-        let radius = (smallest_face * scale / BODY_REFINE_DIVISOR)
-            .clamp(BODY_REFINE_RADIUS[0], BODY_REFINE_RADIUS[1]);
-        mask = fast_color_guided_filter(
-            &image.to_rgb8(),
-            &to_gray(&sharpen(&body), w, h),
-            radius.round() as usize,
-            REFINE_EPS,
-        );
     }
-    if parts.iter().all(|&part| part == FacePart::BodySkin) {
+    if parts.iter().all(|part| part.is_body()) {
         return mask;
     }
-    let regions: Vec<_> = analysis
-        .faces
+    let faces: Vec<&DetectedFace> = match face_index {
+        Some(index) => analysis.faces.get(index).into_iter().collect(),
+        None => analysis.faces.iter().collect(),
+    };
+    let regions: Vec<_> = faces
         .iter()
         .map(|face| face_region(face, width, height))
         .collect();
-    let face_masks: Vec<GrayImage> = analysis
-        .faces
+    let face_masks: Vec<GrayImage> = faces
         .par_iter()
         .zip(&regions)
         .map(|(face, &region)| face_parts_mask(image, face, parts, region))

@@ -591,6 +591,26 @@
         "resetPanelLayout": "Przywróć domyślne",
         "resetSectionSettings": "Resetuj ustawienia sekcji {{section}}"
       },
+      "face": {
+        "all": "Wszystkie",
+        "body": "Skóra ciała",
+        "brighten": "Rozjaśnij skórę",
+        "brown": "Brązowy",
+        "cheeks": "Róż",
+        "coral": "Koralowy",
+        "even": "Wyrównaj koloryt",
+        "eyes": "Rozjaśnij oczy",
+        "lips": "Kolor ust",
+        "noFaces": "Nie znaleziono twarzy",
+        "patch": "Twarz {{number}}",
+        "pink": "Różowy",
+        "red": "Czerwony",
+        "smooth": "Wygładź skórę",
+        "teeth": "Wybiel zęby",
+        "texture": "Zachowaj teksturę",
+        "title": "Twarz",
+        "underEyes": "Cienie pod oczami"
+      },
       "sections": {
         "basic": "Podstawowe",
         "color": "Kolor",
@@ -973,15 +993,20 @@
         "componentPropertiesTitle": "Właściwości dla {{name}}",
         "copySectionSettings": "Kopiuj ustawienia sekcji {{section}}",
         "faceParts": {
+          "arms": "Ręce i ramiona",
           "bodySkin": "Skóra ciała",
+          "cheeks": "Policzki",
           "eyebrows": "Brwi",
           "eyeWhites": "Białka oczu",
           "faceSkin": "Skóra twarzy",
           "hair": "Włosy",
           "iris": "Tęczówka i źrenica",
+          "legs": "Nogi",
           "lips": "Usta",
+          "neck": "Szyja",
           "nose": "Nos",
-          "teeth": "Zęby"
+          "teeth": "Zęby",
+          "underEyes": "Pod oczami"
         },
         "generateTextMask": "Generuj maskę",
         "invertComponent": "Odwróć komponent",

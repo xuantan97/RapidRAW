@@ -549,6 +549,26 @@
         "resetPanelLayout": "Redefinir para o Padrão",
         "resetSectionSettings": "Redefinir Configurações de {{section}}"
       },
+      "face": {
+        "all": "Todos",
+        "body": "Pele do corpo",
+        "brighten": "Clarear pele",
+        "brown": "Marrom",
+        "cheeks": "Blush",
+        "coral": "Coral",
+        "even": "Uniformizar tom",
+        "eyes": "Iluminar olhos",
+        "lips": "Cor dos lábios",
+        "noFaces": "Nenhum rosto encontrado",
+        "patch": "Rosto {{number}}",
+        "pink": "Rosa",
+        "red": "Vermelho",
+        "smooth": "Suavizar pele",
+        "teeth": "Clarear dentes",
+        "texture": "Manter textura",
+        "title": "Rosto",
+        "underEyes": "Olheiras"
+      },
       "sections": {
         "basic": "Básico",
         "color": "Cor",
@@ -924,15 +944,20 @@
         "componentPropertiesTitle": "Propriedades de {{name}}",
         "copySectionSettings": "Copiar Configurações de {{section}}",
         "faceParts": {
+          "arms": "Braços e ombros",
           "bodySkin": "Pele do corpo",
+          "cheeks": "Bochechas",
           "eyebrows": "Sobrancelhas",
           "eyeWhites": "Branco dos olhos",
           "faceSkin": "Pele do rosto",
           "hair": "Cabelo",
           "iris": "Íris e pupila",
+          "legs": "Pernas",
           "lips": "Lábios",
+          "neck": "Pescoço",
           "nose": "Nariz",
-          "teeth": "Dentes"
+          "teeth": "Dentes",
+          "underEyes": "Abaixo dos olhos"
         },
         "generateTextMask": "Gerar Máscara",
         "invertComponent": "Inverter Componente",
