@@ -73,7 +73,19 @@ jobs:
         run: rustup target add ${{ matrix.target }}
 
       - name: Build the app
-        run: npx tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundle }} --config src-tauri/tauri.mcp.conf.json
+        run: npx tauri build --no-bundle --target ${{ matrix.target }} --config src-tauri/tauri.mcp.conf.json
+
+      # hdiutil randomly fails with "Resource busy" on GitHub's Macs, so only this step is retried.
+      - name: Package the installer
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if npx tauri bundle --target ${{ matrix.target }} --bundles ${{ matrix.bundle }} --config src-tauri/tauri.mcp.conf.json; then
+              exit 0
+            fi
+            echo "::warning::Packaging attempt $attempt failed"
+            sleep 30
+          done
+          exit 1
 
       - name: Collect the installer
         run: |
