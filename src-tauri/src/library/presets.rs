@@ -27,7 +27,7 @@ use image::codecs::jpeg::JpegEncoder;
 use image::{DynamicImage, GenericImageView, ImageBuffer, Luma, RgbImage};
 use regex::regex;
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{Map, Value};
 use std::borrow::Cow;
 use std::collections::HashSet;
 use std::collections::hash_map::DefaultHasher;
@@ -526,9 +526,74 @@ fn read_preset_catalog(path: &Path) -> Result<Vec<PresetItem>, String> {
         .map_err(|error| format!("Could not parse preset catalog {}: {error}", path.display()))
 }
 
+#[derive(Deserialize)]
+struct StarterPresets {
+    base: Map<String, Value>,
+    folders: Vec<StarterFolder>,
+}
+
+#[derive(Deserialize)]
+struct StarterFolder {
+    name: String,
+    presets: Vec<StarterPreset>,
+}
+
+#[derive(Deserialize)]
+struct StarterPreset {
+    name: String,
+    adjustments: Value,
+}
+
+fn merge(base: &mut Value, changes: Value) {
+    match (base, changes) {
+        (Value::Object(base), Value::Object(changes)) => {
+            for (key, value) in changes {
+                merge(base.entry(key).or_insert(Value::Null), value);
+            }
+        }
+        (base, value) => *base = value,
+    }
+}
+
+fn starter_presets() -> Result<Vec<PresetItem>, String> {
+    let starter: StarterPresets =
+        serde_json::from_str(include_str!("../../resources/starter_presets.json"))
+            .map_err(|e| e.to_string())?;
+    let base = Value::Object(starter.base);
+    let preset = |StarterPreset { name, adjustments }| {
+        let mut full = base.clone();
+        merge(&mut full, adjustments);
+        // The curve panel edits `pointCurves` and the renderer reads `curves`.
+        full["pointCurves"] = full["curves"].clone();
+        Preset {
+            id: Uuid::new_v4().to_string(),
+            name,
+            adjustments: full,
+            include_masks: Some(false),
+            include_crop_transform: Some(false),
+            preset_type: Some("style".into()),
+        }
+    };
+    Ok(starter
+        .folders
+        .into_iter()
+        .map(|folder| {
+            PresetItem::Folder(PresetFolder {
+                id: Uuid::new_v4().to_string(),
+                name: folder.name,
+                children: folder.presets.into_iter().map(preset).collect(),
+            })
+        })
+        .collect())
+}
+
 #[tauri::command]
 pub fn load_presets(app_handle: AppHandle) -> Result<Vec<PresetItem>, String> {
-    read_preset_catalog(&get_presets_path(&app_handle)?)
+    let path = get_presets_path(&app_handle)?;
+    if !path.exists() {
+        save_presets(starter_presets()?, app_handle)?;
+    }
+    read_preset_catalog(&path)
 }
 
 #[tauri::command]

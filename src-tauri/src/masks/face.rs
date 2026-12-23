@@ -65,7 +65,7 @@ const RIGHT_EYE: [usize; 16] = [
 ];
 const LEFT_BROW: [usize; 10] = [276, 283, 282, 295, 285, 336, 296, 334, 293, 300];
 const RIGHT_BROW: [usize; 10] = [46, 53, 52, 65, 55, 107, 66, 105, 63, 70];
-const NOSE: [usize; 26] = [
+pub(super) const NOSE: [usize; 26] = [
     168, 6, 197, 195, 5, 4, 1, 19, 94, 2, 98, 97, 326, 327, 294, 278, 344, 440, 275, 45, 220, 115,
     48, 64, 193, 417,
 ];
@@ -159,10 +159,10 @@ impl FaceFrame {
 }
 
 pub struct DetectedFace {
-    landmarks: Vec<[f32; 2]>,
-    center: [f32; 2],
+    pub(super) landmarks: Vec<[f32; 2]>,
+    pub(super) center: [f32; 2],
     angle: f32,
-    size: f32,
+    pub(super) size: f32,
     segment_frame: FaceFrame,
     hair: Vec<f32>,
     skin: Vec<f32>,
@@ -283,7 +283,7 @@ fn upright_extent(landmarks: &[[f32; 2]], angle: f32) -> ([f32; 2], f32) {
     (center, (hi[0] - lo[0]).max(hi[1] - lo[1]))
 }
 
-fn bounds(points: &[[f32; 2]]) -> ([f32; 2], [f32; 2]) {
+pub(super) fn bounds(points: &[[f32; 2]]) -> ([f32; 2], [f32; 2]) {
     points
         .iter()
         .fold(([f32::MAX; 2], [f32::MIN; 2]), |(min, max), p| {
@@ -696,7 +696,7 @@ fn teeth_mask(rgb: &RgbImage, luma: &[f32], lips: &[f32], mouth: &[f32]) -> Vec<
         .collect()
 }
 
-fn face_region(face: &DetectedFace, width: u32, height: u32) -> (u32, u32, u32, u32) {
+pub(super) fn face_region(face: &DetectedFace, width: u32, height: u32) -> (u32, u32, u32, u32) {
     let near = (0.5 + CROP_MARGIN) * face.size;
     let far = (0.5 + CROP_MARGIN_BOTTOM) * face.size;
     let corners: Vec<[f32; 2]> = [[-near, -near], [near, -near], [-near, far], [near, far]]
@@ -715,7 +715,7 @@ fn face_region(face: &DetectedFace, width: u32, height: u32) -> (u32, u32, u32, 
     )
 }
 
-fn face_parts_mask(
+pub(super) fn face_parts_mask(
     image: &DynamicImage,
     face: &DetectedFace,
     parts: &[FacePart],
@@ -911,7 +911,7 @@ fn body_probabilities(analysis: &FaceAnalysis, w: usize, h: usize, scale: f32) -
     sharpen(&body).iter().map(|v| v.clamp(0.0, 1.0)).collect()
 }
 
-fn blurred(values: Vec<f32>, w: usize, h: usize, sigma: f32) -> Vec<f32> {
+pub(super) fn blurred(values: Vec<f32>, w: usize, h: usize, sigma: f32) -> Vec<f32> {
     let values = ImageBuffer::<Luma<f32>, Vec<f32>>::from_raw(w as u32, h as u32, values).unwrap();
     imageops::blur(&values, sigma.max(0.5)).into_raw()
 }

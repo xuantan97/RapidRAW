@@ -695,6 +695,8 @@ pub fn run() {
             ai::commands::generate_ai_sky_mask,
             ai::commands::generate_ai_text_mask,
             ai::commands::detect_ai_faces,
+            ai::commands::face_shape_strokes,
+            ai::commands::find_face_blemishes,
             ai::commands::generate_ai_face_mask,
             ai::commands::generate_ai_depth_mask,
             ai::commands::check_ai_connector_status,

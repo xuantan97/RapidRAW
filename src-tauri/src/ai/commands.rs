@@ -25,12 +25,15 @@ use crate::ai::processing::{
 use crate::app::settings::load_settings;
 use crate::app::state::{AiTaskGuard, AppState, LoadedImage};
 use crate::effects::maps::EffectMapKind;
+use crate::masks::blemishes::{Blemish, find_blemishes};
 use crate::masks::face::{
-    BodyRegions, FaceAnalysis, FaceInfo, FacePart, FittedFace, analyze_faces, compose_face_mask,
-    fit_faces,
+    BodyRegions, DetectedFace, FaceAnalysis, FaceInfo, FacePart, FittedFace, analyze_faces,
+    compose_face_mask, fit_faces,
 };
+use crate::masks::face_shape::{FaceShape, face_shapes};
 use crate::render::cache_utils::calculate_geometry_hash;
 use crate::render::preview::get_cached_full_warped_image;
+use crate::render::source::{Affine, Frame, inverse};
 
 const NO_FOREGROUND_FOUND: &str = "No foreground found";
 const NO_SKY_FOUND: &str = "No sky found";
@@ -811,36 +814,83 @@ pub async fn generate_ai_text_mask(
     Ok(params)
 }
 
-#[tauri::command]
-pub async fn detect_ai_faces(
-    js_adjustments: serde_json::Value,
-    path: String,
-    orientation_steps: u8,
-    state: tauri::State<'_, AppState>,
-    app_handle: tauri::AppHandle,
-) -> Result<Vec<FaceInfo>, String> {
+async fn loaded_faces(
+    js_adjustments: &Value,
+    path: &str,
+    state: &tauri::State<'_, AppState>,
+    app_handle: &tauri::AppHandle,
+) -> Result<(Arc<FaceAnalysis>, Arc<DynamicImage>), String> {
     let models = get_or_init_ai_models(
-        &app_handle,
+        app_handle,
         &state.ai_state,
         &state.ai_init_lock,
         AiMaskModel::Face,
     )
     .await
     .map_err(|e| e.to_string())?;
-    let warped_image = get_cached_full_warped_image(&state, &js_adjustments)?;
+    let warped_image = get_cached_full_warped_image(state, js_adjustments)?;
     let analysis = cached_face_analysis(
         &state.ai_state,
         &models,
-        &ai_cache_key(&path, &js_adjustments),
+        &ai_cache_key(path, js_adjustments),
         &warped_image,
         MaskTransform {
             rotation: 0.0,
             flip_horizontal: false,
             flip_vertical: false,
-            orientation_steps,
+            orientation_steps: Frame::from_adjustments(js_adjustments).orientation,
         },
     )?;
+    Ok((analysis, warped_image))
+}
+
+fn face_to_frame<'a>(
+    analysis: &'a FaceAnalysis,
+    face_index: usize,
+    js_adjustments: &Value,
+    image: &DynamicImage,
+) -> Result<(&'a DetectedFace, Affine), String> {
+    let face = analysis.faces.get(face_index).ok_or(NO_FACES_FOUND)?;
+    let frame = Frame::from_adjustments(js_adjustments);
+    Ok((face, inverse(&frame.to_working(image.dimensions()))))
+}
+
+#[tauri::command]
+pub async fn detect_ai_faces(
+    js_adjustments: serde_json::Value,
+    path: String,
+    state: tauri::State<'_, AppState>,
+    app_handle: tauri::AppHandle,
+) -> Result<Vec<FaceInfo>, String> {
+    let (analysis, _) = loaded_faces(&js_adjustments, &path, &state, &app_handle).await?;
     Ok(analysis.infos())
+}
+
+/// `None` when the face is turned too far to the side to be reshaped.
+#[tauri::command]
+pub async fn face_shape_strokes(
+    js_adjustments: serde_json::Value,
+    path: String,
+    face_index: usize,
+    state: tauri::State<'_, AppState>,
+    app_handle: tauri::AppHandle,
+) -> Result<Option<Vec<FaceShape>>, String> {
+    let (analysis, image) = loaded_faces(&js_adjustments, &path, &state, &app_handle).await?;
+    let (face, to_frame) = face_to_frame(&analysis, face_index, &js_adjustments, &image)?;
+    Ok(face_shapes(face, &to_frame))
+}
+
+#[tauri::command]
+pub async fn find_face_blemishes(
+    js_adjustments: serde_json::Value,
+    path: String,
+    face_index: usize,
+    state: tauri::State<'_, AppState>,
+    app_handle: tauri::AppHandle,
+) -> Result<Vec<Blemish>, String> {
+    let (analysis, image) = loaded_faces(&js_adjustments, &path, &state, &app_handle).await?;
+    let (face, to_frame) = face_to_frame(&analysis, face_index, &js_adjustments, &image)?;
+    Ok(find_blemishes(&image, face, &to_frame))
 }
 
 #[allow(clippy::too_many_arguments)]

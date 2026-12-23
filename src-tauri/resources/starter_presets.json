@@ -1,0 +1,1555 @@
+{
+  "base": {
+    "contrast": 0,
+    "highlights": 0,
+    "shadows": 0,
+    "whites": 0,
+    "blacks": 0,
+    "saturation": 0,
+    "vibrance": 0,
+    "curveMode": "point",
+    "curves": {
+      "blue": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 255,
+          "y": 255
+        }
+      ],
+      "green": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 255,
+          "y": 255
+        }
+      ],
+      "luma": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 255,
+          "y": 255
+        }
+      ],
+      "red": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 255,
+          "y": 255
+        }
+      ]
+    },
+    "parametricCurve": {
+      "luma": {
+        "darks": 0,
+        "shadows": 0,
+        "highlights": 0,
+        "lights": 0,
+        "whiteLevel": 0,
+        "blackLevel": 0,
+        "split1": 25,
+        "split2": 50,
+        "split3": 75
+      },
+      "red": {
+        "darks": 0,
+        "shadows": 0,
+        "highlights": 0,
+        "lights": 0,
+        "whiteLevel": 0,
+        "blackLevel": 0,
+        "split1": 25,
+        "split2": 50,
+        "split3": 75
+      },
+      "green": {
+        "darks": 0,
+        "shadows": 0,
+        "highlights": 0,
+        "lights": 0,
+        "whiteLevel": 0,
+        "blackLevel": 0,
+        "split1": 25,
+        "split2": 50,
+        "split3": 75
+      },
+      "blue": {
+        "darks": 0,
+        "shadows": 0,
+        "highlights": 0,
+        "lights": 0,
+        "whiteLevel": 0,
+        "blackLevel": 0,
+        "split1": 25,
+        "split2": 50,
+        "split3": 75
+      }
+    },
+    "colorGrading": {
+      "balance": 0,
+      "blending": 50,
+      "global": {
+        "hue": 0,
+        "saturation": 0,
+        "luminance": 0
+      },
+      "highlights": {
+        "hue": 0,
+        "saturation": 0,
+        "luminance": 0
+      },
+      "midtones": {
+        "hue": 0,
+        "saturation": 0,
+        "luminance": 0
+      },
+      "shadows": {
+        "hue": 0,
+        "saturation": 0,
+        "luminance": 0
+      }
+    },
+    "hsl": {
+      "aquas": {
+        "hue": 0,
+        "saturation": 0,
+        "luminance": 0
+      },
+      "blues": {
+        "hue": 0,
+        "saturation": 0,
+        "luminance": 0
+      },
+      "greens": {
+        "hue": 0,
+        "saturation": 0,
+        "luminance": 0
+      },
+      "magentas": {
+        "hue": 0,
+        "saturation": 0,
+        "luminance": 0
+      },
+      "oranges": {
+        "hue": 0,
+        "saturation": 0,
+        "luminance": 0
+      },
+      "purples": {
+        "hue": 0,
+        "saturation": 0,
+        "luminance": 0
+      },
+      "reds": {
+        "hue": 0,
+        "saturation": 0,
+        "luminance": 0
+      },
+      "yellows": {
+        "hue": 0,
+        "saturation": 0,
+        "luminance": 0
+      }
+    },
+    "colorCalibration": {
+      "shadowsTint": 0,
+      "redHue": 0,
+      "redSaturation": 0,
+      "greenHue": 0,
+      "greenSaturation": 0,
+      "blueHue": 0,
+      "blueSaturation": 0
+    },
+    "clarity": 0,
+    "structure": 0,
+    "dehaze": 0,
+    "glowAmount": 0,
+    "halationAmount": 0,
+    "grainAmount": 0,
+    "grainSize": 25,
+    "grainRoughness": 50,
+    "vignetteAmount": 0,
+    "vignetteMidpoint": 50,
+    "vignetteFeather": 50,
+    "monochromeEnabled": false,
+    "monochromeFilm": "neutral",
+    "monochromeFilterHue": 0,
+    "monochromeFilterStrength": 0,
+    "monochromeMix": {
+      "aquas": 0,
+      "blues": 0,
+      "greens": 0,
+      "magentas": 0,
+      "oranges": 0,
+      "purples": 0,
+      "reds": 0,
+      "yellows": 0
+    },
+    "monochromeToning": {
+      "balance": 0,
+      "highlightHue": 40,
+      "highlightSaturation": 0,
+      "shadowHue": 220,
+      "shadowSaturation": 0
+    }
+  },
+  "folders": [
+    {
+      "name": "Chân dung",
+      "presets": [
+        {
+          "name": "Da trong trẻo",
+          "adjustments": {
+            "contrast": -6,
+            "highlights": -18,
+            "shadows": 22,
+            "whites": 6,
+            "vibrance": 8,
+            "clarity": -8,
+            "curves": {
+              "luma": [
+                {
+                  "x": 0,
+                  "y": 4
+                },
+                {
+                  "x": 128,
+                  "y": 136
+                },
+                {
+                  "x": 255,
+                  "y": 255
+                }
+              ]
+            },
+            "hsl": {
+              "oranges": {
+                "hue": 2,
+                "saturation": -10,
+                "luminance": 14
+              },
+              "reds": {
+                "hue": 4,
+                "saturation": -6,
+                "luminance": 6
+              },
+              "yellows": {
+                "hue": 0,
+                "saturation": -24,
+                "luminance": 10
+              }
+            }
+          }
+        },
+        {
+          "name": "Hồng tự nhiên",
+          "adjustments": {
+            "contrast": 4,
+            "highlights": -12,
+            "shadows": 14,
+            "vibrance": 10,
+            "colorGrading": {
+              "midtones": {
+                "hue": 345,
+                "saturation": 11,
+                "luminance": 0
+              },
+              "highlights": {
+                "hue": 20,
+                "saturation": 7,
+                "luminance": 0
+              }
+            },
+            "hsl": {
+              "oranges": {
+                "hue": -5,
+                "saturation": -4,
+                "luminance": 10
+              },
+              "reds": {
+                "hue": -3,
+                "saturation": 6,
+                "luminance": 4
+              },
+              "yellows": {
+                "hue": -18,
+                "saturation": -26,
+                "luminance": 7
+              }
+            }
+          }
+        },
+        {
+          "name": "Ấm dịu",
+          "adjustments": {
+            "contrast": 6,
+            "highlights": -22,
+            "shadows": 14,
+            "vibrance": 8,
+            "colorGrading": {
+              "shadows": {
+                "hue": 30,
+                "saturation": 8,
+                "luminance": 0
+              },
+              "midtones": {
+                "hue": 35,
+                "saturation": 12,
+                "luminance": 0
+              },
+              "highlights": {
+                "hue": 42,
+                "saturation": 19,
+                "luminance": 0
+              }
+            },
+            "hsl": {
+              "oranges": {
+                "hue": 0,
+                "saturation": -4,
+                "luminance": 8
+              },
+              "greens": {
+                "hue": -21,
+                "saturation": -28,
+                "luminance": 0
+              },
+              "blues": {
+                "hue": 0,
+                "saturation": -24,
+                "luminance": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "Hàn Quốc sáng mát",
+          "adjustments": {
+            "contrast": -10,
+            "highlights": -10,
+            "shadows": 26,
+            "whites": 8,
+            "saturation": -6,
+            "vibrance": 6,
+            "curves": {
+              "luma": [
+                {
+                  "x": 0,
+                  "y": 12
+                },
+                {
+                  "x": 128,
+                  "y": 146
+                },
+                {
+                  "x": 255,
+                  "y": 254
+                }
+              ]
+            },
+            "colorGrading": {
+              "shadows": {
+                "hue": 215,
+                "saturation": 11,
+                "luminance": 0
+              },
+              "highlights": {
+                "hue": 200,
+                "saturation": 8,
+                "luminance": 0
+              }
+            },
+            "hsl": {
+              "oranges": {
+                "hue": 2,
+                "saturation": -14,
+                "luminance": 16
+              },
+              "yellows": {
+                "hue": 0,
+                "saturation": -42,
+                "luminance": 14
+              },
+              "greens": {
+                "hue": 24,
+                "saturation": -38,
+                "luminance": 18
+              }
+            }
+          }
+        },
+        {
+          "name": "Kem sữa",
+          "adjustments": {
+            "contrast": -12,
+            "highlights": -20,
+            "shadows": 20,
+            "saturation": -10,
+            "vibrance": 6,
+            "glowAmount": 10,
+            "curves": {
+              "luma": [
+                {
+                  "x": 0,
+                  "y": 16
+                },
+                {
+                  "x": 64,
+                  "y": 64
+                },
+                {
+                  "x": 190,
+                  "y": 196
+                },
+                {
+                  "x": 255,
+                  "y": 246
+                }
+              ]
+            },
+            "colorGrading": {
+              "shadows": {
+                "hue": 35,
+                "saturation": 9,
+                "luminance": 0
+              },
+              "midtones": {
+                "hue": 38,
+                "saturation": 11,
+                "luminance": 0
+              },
+              "highlights": {
+                "hue": 45,
+                "saturation": 16,
+                "luminance": 0
+              }
+            },
+            "hsl": {
+              "oranges": {
+                "hue": 2,
+                "saturation": -8,
+                "luminance": 12
+              },
+              "reds": {
+                "hue": 4,
+                "saturation": -10,
+                "luminance": 4
+              }
+            }
+          }
+        },
+        {
+          "name": "Tạp chí tương phản",
+          "adjustments": {
+            "contrast": 22,
+            "highlights": -14,
+            "shadows": 6,
+            "blacks": -10,
+            "clarity": 10,
+            "vibrance": 6,
+            "vignetteAmount": -14,
+            "colorGrading": {
+              "shadows": {
+                "hue": 225,
+                "saturation": 11,
+                "luminance": 0
+              },
+              "highlights": {
+                "hue": 35,
+                "saturation": 8,
+                "luminance": 0
+              }
+            },
+            "hsl": {
+              "oranges": {
+                "hue": 0,
+                "saturation": -6,
+                "luminance": 6
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Film",
+      "presets": [
+        {
+          "name": "Film ấm nhẹ",
+          "adjustments": {
+            "contrast": 4,
+            "highlights": -20,
+            "shadows": 12,
+            "vibrance": 6,
+            "grainAmount": 14,
+            "curves": {
+              "luma": [
+                {
+                  "x": 0,
+                  "y": 12
+                },
+                {
+                  "x": 64,
+                  "y": 64
+                },
+                {
+                  "x": 190,
+                  "y": 196
+                },
+                {
+                  "x": 255,
+                  "y": 248
+                }
+              ]
+            },
+            "colorGrading": {
+              "shadows": {
+                "hue": 165,
+                "saturation": 10,
+                "luminance": 0
+              },
+              "highlights": {
+                "hue": 42,
+                "saturation": 22,
+                "luminance": 0
+              }
+            },
+            "hsl": {
+              "greens": {
+                "hue": -28,
+                "saturation": -36,
+                "luminance": 0
+              },
+              "oranges": {
+                "hue": -2,
+                "saturation": 0,
+                "luminance": 6
+              },
+              "blues": {
+                "hue": -20,
+                "saturation": -28,
+                "luminance": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "Film xanh mát",
+          "adjustments": {
+            "contrast": 2,
+            "highlights": -18,
+            "shadows": 16,
+            "saturation": -6,
+            "grainAmount": 14,
+            "curves": {
+              "luma": [
+                {
+                  "x": 0,
+                  "y": 16
+                },
+                {
+                  "x": 64,
+                  "y": 64
+                },
+                {
+                  "x": 190,
+                  "y": 196
+                },
+                {
+                  "x": 255,
+                  "y": 246
+                }
+              ]
+            },
+            "colorGrading": {
+              "shadows": {
+                "hue": 195,
+                "saturation": 26,
+                "luminance": 0
+              },
+              "midtones": {
+                "hue": 180,
+                "saturation": 8,
+                "luminance": 0
+              },
+              "highlights": {
+                "hue": 60,
+                "saturation": 13,
+                "luminance": 0
+              }
+            },
+            "hsl": {
+              "greens": {
+                "hue": 32,
+                "saturation": -28,
+                "luminance": 8
+              },
+              "blues": {
+                "hue": -24,
+                "saturation": -16,
+                "luminance": 8
+              },
+              "oranges": {
+                "hue": 0,
+                "saturation": -6,
+                "luminance": 8
+              }
+            }
+          }
+        },
+        {
+          "name": "Film vàng nắng",
+          "adjustments": {
+            "contrast": 10,
+            "highlights": -24,
+            "shadows": 8,
+            "vibrance": 12,
+            "grainAmount": 12,
+            "halationAmount": 12,
+            "curves": {
+              "luma": [
+                {
+                  "x": 0,
+                  "y": 8
+                },
+                {
+                  "x": 64,
+                  "y": 60
+                },
+                {
+                  "x": 190,
+                  "y": 200
+                },
+                {
+                  "x": 255,
+                  "y": 250
+                }
+              ],
+              "blue": [
+                {
+                  "x": 0,
+                  "y": 14
+                },
+                {
+                  "x": 128,
+                  "y": 120
+                },
+                {
+                  "x": 255,
+                  "y": 236
+                }
+              ]
+            },
+            "colorGrading": {
+              "shadows": {
+                "hue": 25,
+                "saturation": 13,
+                "luminance": 0
+              },
+              "highlights": {
+                "hue": 48,
+                "saturation": 16,
+                "luminance": 0
+              }
+            },
+            "hsl": {
+              "yellows": {
+                "hue": -16,
+                "saturation": 12,
+                "luminance": 8
+              },
+              "greens": {
+                "hue": -36,
+                "saturation": -20,
+                "luminance": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "Phai màu cổ điển",
+          "adjustments": {
+            "contrast": -8,
+            "highlights": -22,
+            "shadows": 18,
+            "saturation": -18,
+            "grainAmount": 22,
+            "grainSize": 30,
+            "vignetteAmount": -10,
+            "curves": {
+              "luma": [
+                {
+                  "x": 0,
+                  "y": 30
+                },
+                {
+                  "x": 64,
+                  "y": 74
+                },
+                {
+                  "x": 190,
+                  "y": 190
+                },
+                {
+                  "x": 255,
+                  "y": 236
+                }
+              ]
+            },
+            "colorGrading": {
+              "shadows": {
+                "hue": 200,
+                "saturation": 16,
+                "luminance": 0
+              },
+              "highlights": {
+                "hue": 45,
+                "saturation": 26,
+                "luminance": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "Lấy liền thập niên 90",
+          "adjustments": {
+            "contrast": 16,
+            "highlights": -10,
+            "shadows": -4,
+            "saturation": 8,
+            "grainAmount": 18,
+            "curves": {
+              "luma": [
+                {
+                  "x": 0,
+                  "y": 10
+                },
+                {
+                  "x": 60,
+                  "y": 52
+                },
+                {
+                  "x": 195,
+                  "y": 206
+                },
+                {
+                  "x": 255,
+                  "y": 250
+                }
+              ],
+              "red": [
+                {
+                  "x": 0,
+                  "y": 0
+                },
+                {
+                  "x": 128,
+                  "y": 132
+                },
+                {
+                  "x": 255,
+                  "y": 255
+                }
+              ],
+              "blue": [
+                {
+                  "x": 0,
+                  "y": 18
+                },
+                {
+                  "x": 128,
+                  "y": 124
+                },
+                {
+                  "x": 255,
+                  "y": 240
+                }
+              ]
+            },
+            "colorGrading": {
+              "shadows": {
+                "hue": 280,
+                "saturation": 11,
+                "luminance": 0
+              },
+              "highlights": {
+                "hue": 50,
+                "saturation": 10,
+                "luminance": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "Điện ảnh đêm",
+          "adjustments": {
+            "contrast": 8,
+            "highlights": -26,
+            "shadows": 10,
+            "saturation": -8,
+            "halationAmount": 20,
+            "grainAmount": 12,
+            "curves": {
+              "luma": [
+                {
+                  "x": 0,
+                  "y": 10
+                },
+                {
+                  "x": 64,
+                  "y": 64
+                },
+                {
+                  "x": 190,
+                  "y": 196
+                },
+                {
+                  "x": 255,
+                  "y": 248
+                }
+              ]
+            },
+            "colorGrading": {
+              "shadows": {
+                "hue": 205,
+                "saturation": 38,
+                "luminance": 0
+              },
+              "midtones": {
+                "hue": 200,
+                "saturation": 8,
+                "luminance": 0
+              },
+              "highlights": {
+                "hue": 32,
+                "saturation": 26,
+                "luminance": 0
+              }
+            },
+            "hsl": {
+              "oranges": {
+                "hue": 0,
+                "saturation": 4,
+                "luminance": 4
+              },
+              "yellows": {
+                "hue": -24,
+                "saturation": -12,
+                "luminance": 0
+              },
+              "greens": {
+                "hue": 48,
+                "saturation": -48,
+                "luminance": -8
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phong cảnh",
+      "presets": [
+        {
+          "name": "Xanh lá trong",
+          "adjustments": {
+            "contrast": 8,
+            "highlights": -24,
+            "shadows": 18,
+            "vibrance": 16,
+            "dehaze": 6,
+            "hsl": {
+              "greens": {
+                "hue": 29,
+                "saturation": 13,
+                "luminance": 17
+              },
+              "yellows": {
+                "hue": 25,
+                "saturation": -17,
+                "luminance": 13
+              },
+              "blues": {
+                "hue": -8,
+                "saturation": 21,
+                "luminance": -13
+              },
+              "aquas": {
+                "hue": 0,
+                "saturation": 17,
+                "luminance": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "Rừng trầm",
+          "adjustments": {
+            "contrast": 10,
+            "highlights": -34,
+            "shadows": -4,
+            "saturation": -16,
+            "clarity": 6,
+            "vignetteAmount": -14,
+            "curves": {
+              "luma": [
+                {
+                  "x": 0,
+                  "y": 12
+                },
+                {
+                  "x": 64,
+                  "y": 64
+                },
+                {
+                  "x": 190,
+                  "y": 196
+                },
+                {
+                  "x": 255,
+                  "y": 240
+                }
+              ]
+            },
+            "colorGrading": {
+              "shadows": {
+                "hue": 170,
+                "saturation": 20,
+                "luminance": 0
+              },
+              "highlights": {
+                "hue": 48,
+                "saturation": 14,
+                "luminance": 0
+              }
+            },
+            "hsl": {
+              "greens": {
+                "hue": 34,
+                "saturation": -71,
+                "luminance": -34
+              },
+              "yellows": {
+                "hue": -29,
+                "saturation": -55,
+                "luminance": -17
+              }
+            }
+          }
+        },
+        {
+          "name": "Trời xanh biển biếc",
+          "adjustments": {
+            "contrast": 10,
+            "highlights": -26,
+            "shadows": 14,
+            "vibrance": 20,
+            "dehaze": 10,
+            "hsl": {
+              "blues": {
+                "hue": -17,
+                "saturation": 34,
+                "luminance": -25
+              },
+              "aquas": {
+                "hue": -13,
+                "saturation": 38,
+                "luminance": 0
+              },
+              "oranges": {
+                "hue": 0,
+                "saturation": -4,
+                "luminance": 6
+              }
+            }
+          }
+        },
+        {
+          "name": "Hoàng hôn cam tím",
+          "adjustments": {
+            "contrast": 10,
+            "highlights": -30,
+            "shadows": 14,
+            "vibrance": 18,
+            "colorGrading": {
+              "shadows": {
+                "hue": 275,
+                "saturation": 34,
+                "luminance": 0
+              },
+              "midtones": {
+                "hue": 340,
+                "saturation": 12,
+                "luminance": 0
+              },
+              "highlights": {
+                "hue": 35,
+                "saturation": 41,
+                "luminance": 0
+              }
+            },
+            "hsl": {
+              "oranges": {
+                "hue": -6,
+                "saturation": 14,
+                "luminance": 4
+              },
+              "yellows": {
+                "hue": -34,
+                "saturation": 17,
+                "luminance": 0
+              },
+              "purples": {
+                "hue": 13,
+                "saturation": 21,
+                "luminance": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "Sương sớm",
+          "adjustments": {
+            "contrast": -18,
+            "highlights": -14,
+            "shadows": 24,
+            "saturation": -16,
+            "dehaze": -14,
+            "curves": {
+              "luma": [
+                {
+                  "x": 0,
+                  "y": 34
+                },
+                {
+                  "x": 64,
+                  "y": 86
+                },
+                {
+                  "x": 190,
+                  "y": 204
+                },
+                {
+                  "x": 255,
+                  "y": 250
+                }
+              ]
+            },
+            "colorGrading": {
+              "shadows": {
+                "hue": 210,
+                "saturation": 24,
+                "luminance": 0
+              },
+              "highlights": {
+                "hue": 45,
+                "saturation": 12,
+                "luminance": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "Thu vàng",
+          "adjustments": {
+            "contrast": 8,
+            "highlights": -22,
+            "shadows": 10,
+            "vibrance": 12,
+            "colorGrading": {
+              "shadows": {
+                "hue": 25,
+                "saturation": 12,
+                "luminance": 0
+              },
+              "midtones": {
+                "hue": 38,
+                "saturation": 10,
+                "luminance": 0
+              },
+              "highlights": {
+                "hue": 44,
+                "saturation": 24,
+                "luminance": 0
+              }
+            },
+            "hsl": {
+              "greens": {
+                "hue": -75,
+                "saturation": -17,
+                "luminance": 0
+              },
+              "yellows": {
+                "hue": -46,
+                "saturation": 29,
+                "luminance": 4
+              },
+              "oranges": {
+                "hue": -4,
+                "saturation": 10,
+                "luminance": 2
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đường phố và cảnh đêm",
+      "presets": [
+        {
+          "name": "Xanh cam điện ảnh",
+          "adjustments": {
+            "contrast": 14,
+            "highlights": -24,
+            "shadows": 10,
+            "saturation": -6,
+            "vibrance": 8,
+            "colorGrading": {
+              "shadows": {
+                "hue": 198,
+                "saturation": 48,
+                "luminance": 0
+              },
+              "highlights": {
+                "hue": 32,
+                "saturation": 31,
+                "luminance": 0
+              }
+            },
+            "hsl": {
+              "oranges": {
+                "hue": -2,
+                "saturation": 10,
+                "luminance": 6
+              },
+              "blues": {
+                "hue": -29,
+                "saturation": -13,
+                "luminance": -8
+              },
+              "greens": {
+                "hue": 55,
+                "saturation": -71,
+                "luminance": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "Phố xám lạnh",
+          "adjustments": {
+            "contrast": 22,
+            "highlights": -28,
+            "shadows": 8,
+            "saturation": -45,
+            "clarity": 12,
+            "colorGrading": {
+              "shadows": {
+                "hue": 215,
+                "saturation": 27,
+                "luminance": 0
+              },
+              "midtones": {
+                "hue": 212,
+                "saturation": 10,
+                "luminance": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "Neon",
+          "adjustments": {
+            "contrast": 16,
+            "highlights": -20,
+            "shadows": 6,
+            "vibrance": 24,
+            "glowAmount": 12,
+            "colorGrading": {
+              "shadows": {
+                "hue": 265,
+                "saturation": 41,
+                "luminance": 0
+              },
+              "midtones": {
+                "hue": 300,
+                "saturation": 14,
+                "luminance": 0
+              },
+              "highlights": {
+                "hue": 325,
+                "saturation": 17,
+                "luminance": 0
+              }
+            },
+            "hsl": {
+              "magentas": {
+                "hue": 0,
+                "saturation": 38,
+                "luminance": 8
+              },
+              "blues": {
+                "hue": 13,
+                "saturation": 34,
+                "luminance": 0
+              },
+              "yellows": {
+                "hue": -21,
+                "saturation": -29,
+                "luminance": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "Quán cà phê ấm",
+          "adjustments": {
+            "contrast": 6,
+            "highlights": -30,
+            "shadows": 14,
+            "saturation": -6,
+            "vignetteAmount": -12,
+            "curves": {
+              "luma": [
+                {
+                  "x": 0,
+                  "y": 12
+                },
+                {
+                  "x": 64,
+                  "y": 64
+                },
+                {
+                  "x": 190,
+                  "y": 196
+                },
+                {
+                  "x": 255,
+                  "y": 246
+                }
+              ]
+            },
+            "colorGrading": {
+              "shadows": {
+                "hue": 22,
+                "saturation": 20,
+                "luminance": 0
+              },
+              "midtones": {
+                "hue": 32,
+                "saturation": 14,
+                "luminance": 0
+              },
+              "highlights": {
+                "hue": 42,
+                "saturation": 20,
+                "luminance": 0
+              }
+            },
+            "hsl": {
+              "yellows": {
+                "hue": -25,
+                "saturation": -29,
+                "luminance": 0
+              },
+              "oranges": {
+                "hue": 0,
+                "saturation": -6,
+                "luminance": 6
+              },
+              "greens": {
+                "hue": -21,
+                "saturation": -55,
+                "luminance": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sạch và đời thường",
+      "presets": [
+        {
+          "name": "Sáng sạch",
+          "adjustments": {
+            "contrast": 4,
+            "highlights": -16,
+            "shadows": 24,
+            "whites": 10,
+            "vibrance": 10,
+            "curves": {
+              "luma": [
+                {
+                  "x": 0,
+                  "y": 0
+                },
+                {
+                  "x": 128,
+                  "y": 138
+                },
+                {
+                  "x": 255,
+                  "y": 255
+                }
+              ]
+            },
+            "hsl": {
+              "oranges": {
+                "hue": 0,
+                "saturation": -6,
+                "luminance": 8
+              }
+            }
+          }
+        },
+        {
+          "name": "Món ăn ngon mắt",
+          "adjustments": {
+            "contrast": 12,
+            "highlights": -18,
+            "shadows": 16,
+            "vibrance": 20,
+            "clarity": 8,
+            "colorGrading": {
+              "highlights": {
+                "hue": 42,
+                "saturation": 11,
+                "luminance": 0
+              }
+            },
+            "hsl": {
+              "reds": {
+                "hue": 4,
+                "saturation": 10,
+                "luminance": 4
+              },
+              "oranges": {
+                "hue": 0,
+                "saturation": 10,
+                "luminance": 6
+              },
+              "yellows": {
+                "hue": -7,
+                "saturation": 11,
+                "luminance": 11
+              },
+              "greens": {
+                "hue": -11,
+                "saturation": 7,
+                "luminance": 4
+              }
+            }
+          }
+        },
+        {
+          "name": "Khử ám vàng",
+          "adjustments": {
+            "highlights": -12,
+            "shadows": 10,
+            "saturation": -4,
+            "colorGrading": {
+              "shadows": {
+                "hue": 225,
+                "saturation": 10,
+                "luminance": 0
+              },
+              "midtones": {
+                "hue": 222,
+                "saturation": 15,
+                "luminance": 0
+              },
+              "highlights": {
+                "hue": 225,
+                "saturation": 18,
+                "luminance": 0
+              }
+            },
+            "hsl": {
+              "yellows": {
+                "hue": 0,
+                "saturation": -72,
+                "luminance": 14
+              },
+              "oranges": {
+                "hue": -4,
+                "saturation": -16,
+                "luminance": 8
+              }
+            }
+          }
+        },
+        {
+          "name": "Pastel",
+          "adjustments": {
+            "contrast": -18,
+            "highlights": -14,
+            "shadows": 28,
+            "saturation": -12,
+            "vibrance": 16,
+            "curves": {
+              "luma": [
+                {
+                  "x": 0,
+                  "y": 34
+                },
+                {
+                  "x": 128,
+                  "y": 150
+                },
+                {
+                  "x": 255,
+                  "y": 250
+                }
+              ]
+            },
+            "colorGrading": {
+              "shadows": {
+                "hue": 260,
+                "saturation": 13,
+                "luminance": 0
+              },
+              "highlights": {
+                "hue": 345,
+                "saturation": 10,
+                "luminance": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đen trắng",
+      "presets": [
+        {
+          "name": "Đen trắng mềm",
+          "adjustments": {
+            "monochromeEnabled": true,
+            "contrast": -6,
+            "highlights": -14,
+            "shadows": 20,
+            "curves": {
+              "luma": [
+                {
+                  "x": 0,
+                  "y": 12
+                },
+                {
+                  "x": 64,
+                  "y": 64
+                },
+                {
+                  "x": 190,
+                  "y": 196
+                },
+                {
+                  "x": 255,
+                  "y": 248
+                }
+              ]
+            },
+            "monochromeMix": {
+              "oranges": 14,
+              "reds": 8
+            }
+          }
+        },
+        {
+          "name": "Đen trắng mạnh",
+          "adjustments": {
+            "monochromeEnabled": true,
+            "contrast": 32,
+            "highlights": -16,
+            "blacks": -14,
+            "clarity": 14,
+            "vignetteAmount": -14,
+            "monochromeMix": {
+              "blues": -24,
+              "oranges": 10
+            }
+          }
+        },
+        {
+          "name": "Đen trắng film",
+          "adjustments": {
+            "monochromeEnabled": true,
+            "contrast": 12,
+            "highlights": -18,
+            "shadows": 8,
+            "grainAmount": 34,
+            "grainSize": 30,
+            "curves": {
+              "luma": [
+                {
+                  "x": 0,
+                  "y": 18
+                },
+                {
+                  "x": 64,
+                  "y": 64
+                },
+                {
+                  "x": 190,
+                  "y": 196
+                },
+                {
+                  "x": 255,
+                  "y": 242
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Nâu hoài cổ",
+          "adjustments": {
+            "monochromeEnabled": true,
+            "contrast": 4,
+            "highlights": -16,
+            "shadows": 12,
+            "grainAmount": 18,
+            "curves": {
+              "luma": [
+                {
+                  "x": 0,
+                  "y": 16
+                },
+                {
+                  "x": 64,
+                  "y": 64
+                },
+                {
+                  "x": 190,
+                  "y": 196
+                },
+                {
+                  "x": 255,
+                  "y": 242
+                }
+              ]
+            },
+            "monochromeToning": {
+              "highlightHue": 42,
+              "highlightSaturation": 22,
+              "shadowHue": 28,
+              "shadowSaturation": 20
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

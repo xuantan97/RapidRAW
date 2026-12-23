@@ -1,6 +1,6 @@
 # Thiết kế: chỉnh mặt trong RapidRAW Studio
 
-Trạng thái: đã duyệt. Bước 1 và 2 đã xong, tiếp theo là bước 3.
+Trạng thái: đã duyệt. Cả bốn bước đã xong.
 
 ## Mục đích
 

@@ -74,6 +74,9 @@ pub const EXPECTED_TOOLS: &[&str] = &[
     "list_faces",
     "set_face",
     "set_body",
+    "heal_spots",
+    "list_luts",
+    "set_lut",
 ];
 
 /// Longest wait for one reply. Long tools hand back a job id well before this.

@@ -291,7 +291,7 @@ fn cached<T: Clone>(
     value
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 struct LivePatch {
     #[serde(default)]
@@ -308,6 +308,11 @@ struct LivePatch {
 
 fn shown() -> bool {
     true
+}
+
+/// Each blemish of a face keeps its own heal source, while other heal patches share one.
+fn is_blemish(sub: &SubMask) -> bool {
+    sub.mask_type == "heal" && !sub.parameters["blemishScore"].is_null()
 }
 
 impl LivePatch {
@@ -661,6 +666,20 @@ impl Op {
         };
         if !patch.visible {
             return Vec::new();
+        }
+        if patch.sub_masks.iter().any(is_blemish) {
+            return patch
+                .sub_masks
+                .iter()
+                .filter(|sub| sub.visible)
+                .filter_map(|sub| {
+                    let spot = LivePatch {
+                        sub_masks: vec![sub.clone()],
+                        ..LivePatch::default()
+                    };
+                    Self::stamp(&spot, space, false)
+                })
+                .collect();
         }
         let single = match kind_of(json) {
             Some(Kind::Clone | Kind::Heal) => Self::stamp(&patch, space, is_tracked(json)),

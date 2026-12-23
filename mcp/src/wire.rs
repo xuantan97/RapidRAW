@@ -59,6 +59,9 @@ pub const OPS: &[&str] = &[
     "list_faces",
     "set_face",
     "set_body",
+    "heal_spots",
+    "list_luts",
+    "set_lut",
 ];
 
 /// Version of the request/reply contract between the server and the editor bridge. A server sending a
@@ -89,9 +92,9 @@ pub fn op_timeout(op: &str) -> u64 {
         "assess" => 600,
         "style_photo" | "review_set" => 180,
         "auto_grade" => 420,
-        "add_mask" | "update_mask" | "list_faces" | "set_face" | "set_body" => 600,
+        "add_mask" | "update_mask" | "list_faces" | "set_face" | "set_body" | "heal_spots" => 600,
         "preview" | "mask_overlay" | "analyze" | "look" | "measure" => 90,
-        "auto_adjust" | "apply_preset" => 90,
+        "auto_adjust" | "apply_preset" | "set_lut" => 90,
         _ => 60,
     }
 }

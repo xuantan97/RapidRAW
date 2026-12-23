@@ -6,6 +6,7 @@ import { listen } from '@tauri-apps/api/event';
 import { v4 as uuidv4 } from 'uuid';
 import { useEditorStore } from '../store/useEditorStore';
 import { useLibraryStore } from '../store/useLibraryStore';
+import type { LutEntry } from '../store/useLutStore';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { useUIStore } from '../store/useUIStore';
 import { FilterCriteria, ImageFile, ImageFlag } from '../types/library';
@@ -37,10 +38,12 @@ import {
   BODY_PARTS,
   BODY_TONES,
   BodyPart,
+  FACE_SHAPES,
   FACE_TONES,
   LIP_SHADES,
   SkinSettings,
   detectFaces,
+  blemishesOf,
   skinSettings,
   useFaceEdits,
 } from './useFaceEdits';
@@ -518,7 +521,25 @@ const pickSkin = <K extends keyof SkinSettings>(settings: SkinSettings, keys: re
 
 const faceValues = (faceIndex: number) => {
   const settings = skinSettings(useEditorStore.getState().adjustments, { faceIndex });
-  return { ...pickSkin(settings, ['smooth', 'texture', ...FACE_TONES]), lip_shade: settings.lipShade };
+  return {
+    ...pickSkin(settings, ['smooth', 'texture', 'blemishes', ...FACE_SHAPES, ...FACE_TONES]),
+    lip_shade: settings.lipShade,
+  };
+};
+
+const spotValues = (faceIndex: number, { width, height }: { width: number; height: number }) => {
+  return blemishesOf(useEditorStore.getState().adjustments, { faceIndex }).map(({ id, visible, parameters }, index) => {
+    const [line] = parameters.lines;
+    return {
+      id,
+      spot: `${faceIndex + 1}-${index + 1}`,
+      center: { x: line.points[0].x / width, y: line.points[0].y / height },
+      size: line.brushSize / Math.max(width, height),
+      score: Math.round(parameters.blemishScore * 100),
+      mole: parameters.isMole,
+      healed: visible,
+    };
+  });
 };
 
 const bodyValues = (bodyPart: BodyPart) =>
@@ -654,6 +675,15 @@ export function useMcpBridge(handlers: McpHandlers) {
       if (!s || norm(s.path) !== norm(path) || !s.isReady)
         fail('Photo is not the active, loaded photo; call open_photo first');
       return s!;
+    };
+
+    const chosenFaces = async (asked?: number[]): Promise<number[]> => {
+      const found = (await detectFaces()).map((f) => f.index + 1);
+      if (found.length === 0) fail('No face was found in this photo');
+      const wanted = asked ?? found;
+      if (wanted.length === 0 || wanted.some((n) => !found.includes(n)))
+        fail(`faces must be among ${found.join(', ')}`);
+      return wanted;
     };
 
     const savedAdjustments = async (path: string): Promise<Adjustments> => {
@@ -2079,19 +2109,14 @@ export function useMcpBridge(handlers: McpHandlers) {
 
         case 'set_face': {
           const s = activeReady(args.path);
-          const settings = skinArgs(args, ['smooth', 'texture', ...FACE_TONES]);
+          const settings = skinArgs(args, ['smooth', 'texture', ...FACE_SHAPES, ...FACE_TONES]);
           if (args.lip_shade !== undefined) {
             if (!LIP_SHADES.includes(args.lip_shade)) fail(`lip_shade must be among ${LIP_SHADES.join(', ')}`);
             settings.lipShade = args.lip_shade;
           }
           if (Object.keys(settings).length === 0) fail('Provide at least one setting');
-          const found = await detectFaces();
-          if (found.length === 0) fail('No face was found in this photo');
-          const wanted: number[] = args.faces ?? found.map((f) => f.index + 1);
-          const missing = wanted.filter((n) => !found.some((f) => f.index + 1 === n));
-          if (missing.length || wanted.length === 0)
-            fail(`faces must be among ${found.map((f) => f.index + 1).join(', ')}`);
-          await tools.faces.setSkin(
+          const wanted = await chosenFaces(args.faces);
+          const missing = await tools.faces.setSkin(
             wanted.map((n) => ({ faceIndex: n - 1 })),
             settings,
           );
@@ -2100,8 +2125,67 @@ export function useMcpBridge(handlers: McpHandlers) {
           return {
             ...saved,
             faces: wanted.map((n) => ({ face: n, settings: faceValues(n - 1) })),
+            not_applied: missing.map((target) => ('faceIndex' in target ? target.faceIndex + 1 : null)),
             revision: revisionOf(editor().adjustments),
           };
+        }
+
+        case 'heal_spots': {
+          const s = activeReady(args.path);
+          const wanted = await chosenFaces(args.faces);
+          const targets = wanted.map((n) => ({ faceIndex: n - 1 }));
+          const settings = skinArgs(args, ['blemishes']);
+          const isNew = targets.every((target) => !skinSettings(editor().adjustments, target).blemishes);
+          if (isNew && settings.blemishes === undefined) settings.blemishes = 50;
+          const missing = settings.blemishes === undefined ? [] : await tools.faces.setSkin(targets, settings);
+          const spots = () => targets.flatMap((target) => spotValues(target.faceIndex, imageSpace()));
+          for (const [names, isHealed] of [
+            [args.keep, false],
+            [args.heal, true],
+          ] as Array<[string[] | undefined, boolean]>) {
+            if (!names?.length) continue;
+            const known = spots();
+            const unknown = names.filter((name) => !known.some(({ spot }) => spot === name));
+            if (unknown.length) fail(`Unknown spots: ${unknown.join(', ')}`);
+            tools.faces.pinBlemishes(
+              known.filter(({ spot }) => names.includes(spot)).map(({ id }) => id),
+              isHealed,
+            );
+          }
+          await settle();
+          const saved = await persist(s.path);
+          return {
+            ...saved,
+            spots: spots().map(({ id: _, ...spot }) => spot),
+            clean_faces: missing.map((target) => ('faceIndex' in target ? target.faceIndex + 1 : null)),
+            revision: revisionOf(editor().adjustments),
+          };
+        }
+
+        case 'list_luts': {
+          const luts = await invoke<LutEntry[]>('list_luts');
+          return { luts: luts.map(({ name, isBuiltIn }) => ({ name, built_in: isBuiltIn })) };
+        }
+
+        case 'set_lut': {
+          const s = activeReady(args.path);
+          const intensity = args.intensity ?? 100;
+          if (!(intensity >= 0 && intensity <= 100)) fail('intensity must be between 0 and 100');
+          const luts = await invoke<LutEntry[]>('list_luts');
+          const lut = luts.find((entry) => entry.name.toLowerCase() === args.name?.toLowerCase());
+          if (args.name && !lut) fail(`Unknown LUT: ${args.name}. Use list_luts.`);
+          tools.setAdjustments((prev: Adjustments) => ({
+            ...prev,
+            lutPath: lut?.path ?? null,
+            lutName: lut?.name ?? null,
+            lutData: null,
+            lutSize: 0,
+            lutIntensity: lut ? intensity : 100,
+            lutIsSceneReferred: lut?.isBuiltIn ?? false,
+          }));
+          await settle();
+          const saved = await persist(s.path);
+          return { ...saved, lut: lut?.name ?? null, revision: revisionOf(editor().adjustments) };
         }
 
         case 'set_body': {
@@ -3281,7 +3365,7 @@ export function useMcpBridge(handlers: McpHandlers) {
                 has_masks: Array.isArray(a.masks) && a.masks.length > 0,
               });
             }
-            if (item.folder) (item.children || []).forEach((c: any) => visit(c, item.folder.name));
+            if (item.folder) (item.folder.children || []).forEach((preset: any) => visit({ preset }, item.folder.name));
           };
           items.forEach((i) => visit(i));
           return { presets: out };
@@ -3293,7 +3377,7 @@ export function useMcpBridge(handlers: McpHandlers) {
           const found: any[] = [];
           const visit = (item: any) => {
             if (item.preset) found.push(item.preset);
-            if (item.folder) (item.children || []).forEach(visit);
+            if (item.folder) found.push(...(item.folder.children || []));
           };
           items.forEach(visit);
           const needle = String(args.preset ?? '').toLowerCase();

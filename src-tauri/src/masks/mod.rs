@@ -1,6 +1,8 @@
 pub mod ai;
 pub mod anchor;
+pub mod blemishes;
 pub mod face;
+pub mod face_shape;
 pub mod generation;
 pub mod match_brush;
 pub mod morphology;

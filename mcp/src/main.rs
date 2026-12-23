@@ -101,6 +101,18 @@ struct SetFace {
     /// How much pore detail survives the smoothing, 0 to 100 (default 70).
     #[serde(skip_serializing_if = "Option::is_none")]
     texture: Option<f64>,
+    /// Narrows the cheeks and jaw, 0 to 100. 20 to 50 looks natural.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    slim: Option<f64>,
+    /// Narrows and slightly shortens the chin, 0 to 100.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    chin: Option<f64>,
+    /// Narrows the nose, 0 to 100.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    nose: Option<f64>,
+    /// Enlarges the eyes, 0 to 100. 20 to 40 looks natural.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    big_eyes: Option<f64>,
     /// Blush on the cheeks, 0 to 100. 20 to 40 looks natural.
     #[serde(skip_serializing_if = "Option::is_none")]
     cheeks: Option<f64>,
@@ -119,6 +131,41 @@ struct SetFace {
     /// Brightens the irises and the whites of the eyes, 0 to 100. Has no use behind dark glasses.
     #[serde(skip_serializing_if = "Option::is_none")]
     eyes: Option<f64>,
+}
+
+#[derive(Deserialize, Serialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+#[schemars(transform = flatten_schema)]
+struct HealSpots {
+    /// Image path relative to the first allowed folder (forward slashes), or absolute inside an allowed folder.
+    path: String,
+    /// Face numbers from list_faces. Leave out for every face in the photo.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    faces: Option<Vec<u32>>,
+    /// How many spots to remove, 0 to 100: low values only take the most visible ones, 0 brings all of them back.
+    /// 50 when left out on a face that has none removed yet.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    blemishes: Option<f64>,
+    /// Spots to leave in the photo whatever the strength, as named in `spots` (for example "1-3").
+    #[serde(skip_serializing_if = "Option::is_none")]
+    keep: Option<Vec<String>>,
+    /// Spots to remove whatever the strength, moles included.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    heal: Option<Vec<String>>,
+}
+
+#[derive(Deserialize, Serialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+#[schemars(transform = flatten_schema)]
+struct SetLut {
+    /// Image path relative to the first allowed folder (forward slashes), or absolute inside an allowed folder.
+    path: String,
+    /// Exact name from list_luts. Leave out to remove the LUT.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    name: Option<String>,
+    /// Strength, 0 to 100 (default 100).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    intensity: Option<f64>,
 }
 
 #[derive(Deserialize, Serialize, schemars::JsonSchema)]
@@ -1314,10 +1361,26 @@ impl Editor {
         self.run("list_faces", p).await
     }
     #[tool(
-        description = "Retouch faces in the active photo: smooth the skin while keeping pores, add blush, lighten dark circles, colour the lips, whiten teeth, brighten eyes. Only the chosen faces change. Values are absolute, so calling it again replaces the previous setting. Check the result with preview_photo zoomed on the face, and tell the user which face you changed."
+        description = "Retouch faces in the active photo: smooth the skin while keeping pores, slim the cheeks, chin and nose, enlarge the eyes, add blush, lighten dark circles, colour the lips, whiten teeth, brighten eyes. Only the chosen faces change. Values are absolute, so calling it again replaces the previous setting. `not_applied` names faces that could not take every setting, such as reshaping a face turned to the side. Reshape only when the user asks for it. Check the result with preview_photo zoomed on the face, and tell the user which face you changed."
     )]
     async fn set_face(&self, Parameters(p): Parameters<SetFace>) -> CallToolResult {
         self.run("set_face", p).await
+    }
+    #[tool(
+        description = "Find pimples, dark marks and small spots on the faces of the active photo and heal them with clean skin from nearby. Returns every spot found with its place (fractions of the frame), score and whether it is healed. Spots that look like moles are kept unless named in `heal`: ask the user before removing one. Look at preview_photo zoomed on the face afterwards."
+    )]
+    async fn heal_spots(&self, Parameters(p): Parameters<HealSpots>) -> CallToolResult {
+        self.run("heal_spots", p).await
+    }
+    #[tool(description = "List the film emulations and LUT files that set_lut can apply.")]
+    async fn list_luts(&self, Parameters(p): Parameters<Empty>) -> CallToolResult {
+        self.run("list_luts", p).await
+    }
+    #[tool(
+        description = "Apply a film emulation or LUT to the active photo at a chosen strength, or remove it. It is applied on top of the other settings; 40 to 70 is a good start for portraits."
+    )]
+    async fn set_lut(&self, Parameters(p): Parameters<SetLut>) -> CallToolResult {
+        self.run("set_lut", p).await
     }
     #[tool(
         description = "Retouch the bare skin of the body in the active photo, for everyone in it: neck, arms and hands, legs. Clothes are left alone. Needs at least one visible face. The first call on a photo takes longer because the parts are searched for. `not_found` names the parts that do not show. Values are absolute. Check the result with preview_photo."

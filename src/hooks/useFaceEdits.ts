@@ -34,11 +34,14 @@ export type LipShade = (typeof LIP_SHADES)[number];
 
 export const FACE_TONES = ['cheeks', 'underEyes', 'lips', 'teeth', 'eyes'] as const;
 export const BODY_TONES = ['brighten', 'even'] as const;
+export const FACE_SHAPES = ['slim', 'chin', 'nose', 'bigEyes'] as const;
+export type FaceShape = (typeof FACE_SHAPES)[number];
 export type Tone = (typeof FACE_TONES)[number] | (typeof BODY_TONES)[number];
 
-export interface SkinSettings extends Record<Tone, number> {
+export interface SkinSettings extends Record<Tone | FaceShape, number> {
   smooth: number;
   texture: number;
+  blemishes: number;
   lipShade: LipShade;
 }
 
@@ -47,6 +50,11 @@ type SkinTarget = { faceIndex: number } | { bodyPart: BodyPart };
 export const DEFAULT_SKIN_SETTINGS: SkinSettings = {
   smooth: 0,
   texture: 70,
+  blemishes: 0,
+  slim: 0,
+  chin: 0,
+  nose: 0,
+  bigEyes: 0,
   cheeks: 0,
   underEyes: 0,
   lips: 0,
@@ -56,6 +64,23 @@ export const DEFAULT_SKIN_SETTINGS: SkinSettings = {
   brighten: 0,
   even: 0,
 };
+
+interface Blemish {
+  x: number;
+  y: number;
+  sourceX: number;
+  sourceY: number;
+  size: number;
+  feather: number;
+  score: number;
+  isMole: boolean;
+}
+
+interface ShapeStrokes {
+  shape: FaceShape;
+  liquifyMode: string;
+  lines: Array<unknown>;
+}
 
 const FACE_TONE_PARTS: Partial<Record<Tone, Array<string>>> = {
   cheeks: ['cheeks'],
@@ -114,6 +139,22 @@ const isSmoothing = (subMask: SubMask, target: SkinTarget) => subMask.type === M
 const isTone = (subMask: SubMask, target: SkinTarget, tone: Tone) =>
   subMask.parameters?.skinTone === tone && isFor(subMask, target);
 
+const isShape = (subMask: SubMask, target: SkinTarget) =>
+  subMask.type === Mask.Liquify && subMask.parameters?.faceShape !== undefined && isFor(subMask, target);
+
+const isBlemish = (subMask: SubMask, target: SkinTarget) =>
+  subMask.type === Mask.Heal && subMask.parameters?.blemishScore !== undefined && isFor(subMask, target);
+
+const retouchesOf = ({ aiPatches }: Adjustments, target: SkinTarget, is: typeof isShape) =>
+  (aiPatches ?? []).flatMap((patch) => patch.subMasks).filter((subMask) => is(subMask, target));
+
+export const blemishesOf = (adjustments: Adjustments, target: SkinTarget) =>
+  retouchesOf(adjustments, target, isBlemish);
+
+// Moles are part of how someone looks, so the slider never removes them; `pinned` is a choice made for one spot.
+const showsBlemish = ({ parameters }: SubMask, level: number) =>
+  level > 0 && (parameters.pinned ?? (!parameters.isMole && parameters.blemishScore >= 1 - level / 100));
+
 const smoothingOf = ({ aiPatches }: Adjustments, target: SkinTarget) =>
   aiPatches?.flatMap((patch) => patch.subMasks).find((subMask) => isSmoothing(subMask, target));
 
@@ -130,6 +171,10 @@ export const skinSettings = (adjustments: Adjustments, target: SkinTarget): Skin
   for (const tone of [...FACE_TONES, ...BODY_TONES]) {
     settings[tone] = toneOf(adjustments, target, tone)?.opacity ?? 0;
   }
+  for (const { visible, parameters } of retouchesOf(adjustments, target, isShape)) {
+    settings[parameters.faceShape as FaceShape] = visible ? parameters.pressure : 0;
+  }
+  settings.blemishes = blemishesOf(adjustments, target)[0]?.parameters.blemishLevel ?? 0;
   settings.lipShade = toneOf(adjustments, target, 'lips')?.parameters?.lipShade ?? settings.lipShade;
   return settings;
 };
@@ -172,7 +217,6 @@ export const detectFaces = async (): Promise<Array<FaceInfo>> => {
   return invoke(Invokes.DetectAiFaces, {
     jsAdjustments: unretouched(adjustments),
     path: image.path,
-    orientationSteps: adjustments.orientationSteps,
   });
 };
 
@@ -222,6 +266,23 @@ const skinMask = async (target: SkinTarget, parts: Array<string>): Promise<SubMa
   };
 };
 
+const analyzeFace = async <T>(command: Invokes, faceIndex: number) => {
+  const { image, adjustments } = await loadedPhoto();
+  const result = await invoke<T>(command, { jsAdjustments: unretouched(adjustments), path: image.path, faceIndex });
+  if (useEditorStore.getState().selectedImage?.path !== image.path) throw new Error('The photo changed');
+  return { image, result, anchor: geometryAnchor(adjustments) };
+};
+
+// Heals read the untouched photo and reshaping moves everything done before it, so they go first and last.
+const placePatch = (patches: Array<AiPatch> | null | undefined, patch: AiPatch): Array<AiPatch> => {
+  const type = patch.subMasks[0]?.type;
+  const all = patches ?? [];
+  if (type === Mask.Heal) return [patch, ...all];
+  const shapes = all.findIndex((other) => other.subMasks.some((subMask) => subMask.parameters?.faceShape));
+  if (type === Mask.Liquify || shapes < 0) return [...all, patch];
+  return [...all.slice(0, shapes), patch, ...all.slice(shapes)];
+};
+
 export function useFaceEdits() {
   const { t } = useTranslation();
   const { setAdjustments } = useEditorActions();
@@ -240,35 +301,77 @@ export function useFaceEdits() {
       await pending;
     };
 
+    const addPatch = (name: string, subMasks: Array<SubMask>) => {
+      const patch: AiPatch = {
+        id: uuidv4(),
+        invert: false,
+        isLoading: false,
+        name,
+        patchData: null,
+        prompt: '',
+        subMasks,
+        visible: true,
+      };
+      setAdjustments((prev: Adjustments) => ({ ...prev, aiPatches: placePatch(prev.aiPatches, patch) }));
+    };
+
     const addSmoothing = async (target: SkinTarget) => {
       const faces = await detectFaces();
       const own = 'faceIndex' in target ? faces.filter((face) => face.index === target.faceIndex) : faces;
       if (own.length === 0) throw new RegionNotFound('No faces found');
       const skin = await skinMask(target, 'bodyPart' in target ? [target.bodyPart] : ['faceSkin']);
       const { image } = await loadedPhoto();
-      const patch: AiPatch = {
-        id: uuidv4(),
-        invert: false,
-        isLoading: false,
-        name: nameOf(target),
-        patchData: null,
-        prompt: '',
-        subMasks: [
-          {
-            ...createSubMask(Mask.Retouch, image),
-            parameters: {
-              lines: [],
-              intensity: DEFAULT_SKIN_SETTINGS.smooth,
-              texture: DEFAULT_SKIN_SETTINGS.texture,
-              faceSize: own.reduce((sum, face) => sum + face.size, 0) / own.length,
-              ...target,
-            },
+      addPatch(nameOf(target), [
+        {
+          ...createSubMask(Mask.Retouch, image),
+          parameters: {
+            lines: [],
+            intensity: DEFAULT_SKIN_SETTINGS.smooth,
+            texture: DEFAULT_SKIN_SETTINGS.texture,
+            faceSize: own.reduce((sum, face) => sum + face.size, 0) / own.length,
+            ...target,
           },
-          skin,
-        ],
-        visible: true,
-      };
-      setAdjustments((prev: Adjustments) => ({ ...prev, aiPatches: [...(prev.aiPatches || []), patch] }));
+        },
+        skin,
+      ]);
+    };
+
+    const addShapes = async (target: { faceIndex: number }) => {
+      const { image, result, anchor } = await analyzeFace<Array<ShapeStrokes> | null>(
+        Invokes.FaceShapeStrokes,
+        target.faceIndex,
+      );
+      if (!result) throw new RegionNotFound('This face is turned too far to the side to be reshaped');
+      addPatch(
+        `${nameOf(target)} - ${t('editor.adjustments.face.shape')}`,
+        result.map(({ shape, ...strokes }) => ({
+          ...createSubMask(Mask.Liquify, image),
+          name: t(`editor.adjustments.face.${shape}`),
+          visible: false,
+          parameters: { ...strokes, ...target, faceShape: shape, pressure: 0, anchor },
+        })),
+      );
+    };
+
+    const addBlemishes = async (target: { faceIndex: number }) => {
+      const { image, result, anchor } = await analyzeFace<Array<Blemish>>(Invokes.FindFaceBlemishes, target.faceIndex);
+      if (result.length === 0) throw new RegionNotFound('No blemishes found');
+      addPatch(
+        `${nameOf(target)} - ${t('editor.adjustments.face.blemishes')}`,
+        result.map(({ x, y, size, feather, score, ...spot }, index) => ({
+          ...createSubMask(Mask.Heal, image),
+          name: `${t('masks.types.heal')} ${index + 1}`,
+          visible: false,
+          parameters: {
+            ...spot,
+            ...target,
+            lines: [{ tool: 'brush', brushSize: size, feather, points: [{ x, y }] }],
+            blemishScore: score,
+            blemishLevel: 0,
+            anchor,
+          },
+        })),
+      );
     };
 
     const addTone = async (target: SkinTarget, tone: Tone) => {
@@ -303,6 +406,14 @@ export function useFaceEdits() {
           if ((settings.smooth !== undefined || settings.texture !== undefined) && !smoothingOf(current(), target)) {
             await once(`${key}:smooth`, () => addSmoothing(target));
           }
+          if ('faceIndex' in target) {
+            if (FACE_SHAPES.some((shape) => settings[shape]) && !retouchesOf(current(), target, isShape).length) {
+              await once(`${key}:shape`, () => addShapes(target));
+            }
+            if (settings.blemishes && !blemishesOf(current(), target).length) {
+              await once(`${key}:blemishes`, () => addBlemishes(target));
+            }
+          }
           for (const tone of [...FACE_TONES, ...BODY_TONES]) {
             const isNeeded = !!settings[tone] || (tone === 'lips' && settings.lipShade !== undefined);
             if (isNeeded && !toneOf(current(), target, tone)) {
@@ -321,18 +432,37 @@ export function useFaceEdits() {
       setAdjustments((prev: Adjustments) => {
         const aiPatches = (prev.aiPatches || []).map((patch) => ({
           ...patch,
-          subMasks: patch.subMasks.map((subMask) =>
-            targets.some((target) => isSmoothing(subMask, target))
-              ? {
-                  ...subMask,
-                  parameters: {
-                    ...subMask.parameters,
-                    ...(settings.smooth !== undefined && { intensity: settings.smooth }),
-                    ...(settings.texture !== undefined && { texture: settings.texture }),
-                  },
-                }
-              : subMask,
-          ),
+          subMasks: patch.subMasks.map((subMask) => {
+            const { parameters } = subMask;
+            if (targets.some((target) => isSmoothing(subMask, target))) {
+              return {
+                ...subMask,
+                parameters: {
+                  ...parameters,
+                  ...(settings.smooth !== undefined && { intensity: settings.smooth }),
+                  ...(settings.texture !== undefined && { texture: settings.texture }),
+                },
+              };
+            }
+            if (targets.some((target) => isShape(subMask, target))) {
+              const level = settings[parameters.faceShape as FaceShape];
+              if (level === undefined) return subMask;
+              return {
+                ...subMask,
+                visible: level > 0,
+                parameters: { ...parameters, pressure: level },
+              };
+            }
+            const level = settings.blemishes;
+            if (level !== undefined && targets.some((target) => isBlemish(subMask, target))) {
+              return {
+                ...subMask,
+                visible: showsBlemish(subMask, level),
+                parameters: { ...parameters, blemishLevel: level },
+              };
+            }
+            return subMask;
+          }),
         }));
         let masks = (prev.masks || []).map((mask) => ({
           ...mask,
@@ -355,6 +485,19 @@ export function useFaceEdits() {
       return missing;
     };
 
-    return { setSkin };
+    const pinBlemishes = (ids: Array<string>, isHealed: boolean) =>
+      setAdjustments((prev: Adjustments) => ({
+        ...prev,
+        aiPatches: (prev.aiPatches || []).map((patch) => ({
+          ...patch,
+          subMasks: patch.subMasks.map((subMask) =>
+            ids.includes(subMask.id)
+              ? { ...subMask, visible: isHealed, parameters: { ...subMask.parameters, pinned: isHealed } }
+              : subMask,
+          ),
+        })),
+      }));
+
+    return { setSkin, pinBlemishes };
   }, [setAdjustments, t]);
 }

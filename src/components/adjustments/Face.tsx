@@ -11,6 +11,7 @@ import {
   BODY_PARTS,
   BODY_TONES,
   DEFAULT_SKIN_SETTINGS,
+  FACE_SHAPES,
   FACE_TONES,
   FaceInfo,
   LIP_SHADES,
@@ -144,7 +145,7 @@ function FaceControls({ onDragStateChange }: DragProps) {
       )}
       <SkinControls
         onDragStateChange={onDragStateChange}
-        sliders={['smooth', 'texture', ...FACE_TONES]}
+        sliders={['smooth', 'texture', 'blemishes', ...FACE_SHAPES, ...FACE_TONES]}
         targets={targets}
       />
     </div>

@@ -4,7 +4,7 @@
 
 ## Đây là gì
 
-Bản fork cá nhân của [RapidRAW](https://github.com/CyberTimon/RapidRAW) (AGPL-3.0), dựa trên v1.7.4. Mục tiêu: chỉnh từng ảnh cho đẹp, cả màu lẫn mặt, dễ dùng, và AI thao tác trực tiếp được qua MCP theo gu của người dùng. Chép màu từ ảnh mẫu và chạy hàng loạt là phần phụ.
+Bản fork cá nhân của [RapidRAW](https://github.com/CyberTimon/RapidRAW) (AGPL-3.0), dựa trên v1.7.4. Mục tiêu: chỉnh từng ảnh cho đẹp, cả màu lẫn mặt, dễ dùng, và AI thao tác trực tiếp được qua MCP. Chép màu từ ảnh mẫu và chạy hàng loạt là phần phụ.
 
 - Repo: `xuantan97/RapidRAW`, công khai. Nhánh làm việc: `feature/ai-mcp`.
 - `studio` là mốc v1.7.4 gốc. `main` theo RapidRAW gốc.
@@ -13,7 +13,7 @@ Bản fork cá nhân của [RapidRAW](https://github.com/CyberTimon/RapidRAW) (A
 
 ## Không đưa vào repo
 
-Ảnh cá nhân, ảnh mẫu, ghi chú về gu, khoá API, khoá ký app. Không lấy code, model hay bộ lọc từ phần mềm thương mại khác.
+Ảnh cá nhân, ảnh mẫu, khoá API, khoá ký app. Không lấy code, model hay bộ lọc từ phần mềm thương mại khác.
 
 ## Các phần thêm vào
 
@@ -21,6 +21,9 @@ Bản fork cá nhân của [RapidRAW](https://github.com/CyberTimon/RapidRAW) (A
 |---|---|
 | Vùng mặt và cơ thể (má, quầng mắt, cổ, tay, chân) | `src-tauri/src/masks/face.rs`, `src-tauri/src/ai/commands.rs` |
 | Mịn da | `src-tauri/src/retouch/live.rs` |
+| Dáng mặt (má, cằm, mũi, mắt) | `src-tauri/src/masks/face_shape.rs` |
+| Tìm mụn, vết thâm | `src-tauri/src/masks/blemishes.rs` |
+| Bộ preset màu có sẵn | `src-tauri/resources/starter_presets.json`, `src-tauri/src/library/presets.rs` |
 | Thao tác chung cho thanh trượt và AI | `src/hooks/useFaceEdits.ts` |
 | Mục "Khuôn mặt" và "Da cơ thể" | `src/components/adjustments/Face.tsx` |
 | Nhận lệnh AI trong app | `src-tauri/src/mcp_bridge.rs`, `src/hooks/useMcpBridge.ts` |
@@ -30,11 +33,19 @@ Bản fork cá nhân của [RapidRAW](https://github.com/CyberTimon/RapidRAW) (A
 Cách lưu chỉnh sửa:
 
 - **Mịn da:** một mục trong `adjustments.aiPatches` cho mỗi mặt hoặc mỗi vùng cơ thể.
+- **Dáng mặt:** một mục trong `adjustments.aiPatches` cho mỗi mặt, gồm bốn nét Liquify. Mức thanh trượt là `pressure` của nét. Mục này luôn xếp cuối, sau mịn da.
+- **Mụn, vết thâm:** một mục trong `adjustments.aiPatches` cho mỗi mặt, mỗi đốm là một nét Heal. Thanh trượt bật các đốm có điểm đủ cao, nên kéo nhẹ chỉ xoá đốm rõ nhất. Đốm giống nốt ruồi chỉ bị xoá khi được gọi tên trong `heal_spots`. Mục này xếp đầu.
 - **Màu (má, môi, răng...):** một mask cho mỗi loại trong `adjustments.masks`. Mỗi mặt là một `ai-face` bên trong, và mức thanh trượt là `opacity` của nó. Mức 0 thì ảnh giống hệt ban đầu.
 
 AI nói chuyện với server MCP qua stdio. Server nói chuyện với app qua named pipe trên Windows, Unix socket trên macOS và Linux. Hai bên dùng chung `mcp/src/wire.rs`. Android không có phần này.
 
 Thêm một công cụ MCP cần sửa đủ bốn chỗ: `OPS` trong `mcp/src/wire.rs`, `mcp/src/main.rs`, `useMcpBridge.ts` và `EXPECTED_TOOLS` trong `mcp/tests/common/mod.rs`.
+
+## Preset màu
+
+Lần đầu mở app, nếu chưa có file preset thì app chép bộ có sẵn vào `presets/presets.json` trong thư mục dữ liệu của app. Từ đó người dùng sửa, đổi tên hay xoá ngay trong app, và bản cập nhật không ghi đè.
+
+Trong `starter_presets.json`, `base` là giá trị gốc của mọi thanh màu, mỗi preset chỉ ghi phần khác đi. Nhờ vậy đổi preset không để sót màu cũ. Preset không đụng tới độ sáng và cân bằng trắng, vì hai thứ này tuỳ từng ảnh.
 
 ## Chạy và build trên máy
 
@@ -68,17 +79,18 @@ Kiểm tra trước khi commit: các lệnh trong `AGENTS.md`, thêm `cargo test
 Đẩy một tag `studio-v*` lên. GitHub build Windows, macOS (chip Apple và Intel) và Android, rồi tạo bản phát hành ở dạng nháp.
 
 ```
-git tag studio-v1.7.4-3
-git push origin studio-v1.7.4-3
+git tag studio-v1.7.4-4
+git push origin studio-v1.7.4-4
 ```
 
 - Bản chip Apple build chéo trên máy Mac Intel, vì GitHub hay hết máy chip Apple. Workflow kiểm tra chữ ký và loại chip nhưng không mở thử được app, nên cần tự thử trên Mac chip Apple.
+- Khâu đóng gói `.dmg` trên máy GitHub thỉnh thoảng lỗi `hdiutil: create failed - Resource busy`. Workflow tách khâu này riêng và tự thử lại tối đa 5 lần, không phải biên dịch lại.
 - macOS chỉ ký ad-hoc, chưa có chữ ký Apple. Windows chưa ký.
 - Android cần ba secret `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `ANDROID_KEY_BASE64`. Thiếu thì workflow tạo khoá tạm, và bản sau không cài đè được bản trước.
 
 ## Tình trạng
 
-Đã xong: bước 1 (mịn da), bước 2 (má, quầng mắt, môi, răng, mắt), da cổ, tay, chân. Thiết kế và kế hoạch nằm trong `docs/superpowers/`.
+Đã xong: bước 1 (mịn da), bước 2 (má, quầng mắt, môi, răng, mắt), da cổ, tay, chân, bước 3 (dáng mặt), bước 4 (xoá mụn, vết thâm), bộ preset màu, AI chọn được màu film (`list_luts`, `set_lut`). Thiết kế và kế hoạch nằm trong `docs/superpowers/`.
 
 Biết là chưa tốt:
 
@@ -89,7 +101,4 @@ Biết là chưa tốt:
 
 Việc tiếp theo:
 
-1. Bước 3: thon má, cằm, mũi, mắt to (dựa trên Liquify có sẵn).
-2. Bước 4: `heal_spots`, tìm và xoá mụn.
-3. Ghi nhớ gu của người dùng để AI làm theo, lưu ngoài repo.
-4. Sửa vùng chân khi có ảnh thử phù hợp.
+1. Sửa vùng chân khi có ảnh thử phù hợp.

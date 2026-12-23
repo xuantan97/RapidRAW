@@ -38,6 +38,8 @@ export enum Invokes {
   GenerateAiSkyMask = 'generate_ai_sky_mask',
   GenerateAiTextMask = 'generate_ai_text_mask',
   DetectAiFaces = 'detect_ai_faces',
+  FaceShapeStrokes = 'face_shape_strokes',
+  FindFaceBlemishes = 'find_face_blemishes',
   GenerateAiFaceMask = 'generate_ai_face_mask',
   GenerateAiSubjectMask = 'generate_ai_subject_mask',
   GeneratePreviewForPath = 'generate_preview_for_path',
