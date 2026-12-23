@@ -35,11 +35,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions-rust-lang/setup-rust-toolchain@v1
-        with:
-          rustflags: ''
-          cache: false
-          target: ${{ matrix.target }}
+      # The runners already have Rust. setup-rust-toolchain would first compile bash with Homebrew on Intel Macs,
+      # which takes minutes and fails when ftp.gnu.org is down. src-tauri pins its own toolchain, hence two targets.
+      - name: Add the Rust target
+        run: |
+          rustup target add ${{ matrix.target }}
+          cd src-tauri
+          rustup target add ${{ matrix.target }}
+          rustc --version
 
       - uses: Swatinem/rust-cache@v2
         with:
@@ -66,11 +69,6 @@ jobs:
           cp "mcp/target/${{ matrix.target }}/release/rapidraw-mcp$ext" "src-tauri/binaries/rapidraw-mcp-${{ matrix.target }}$ext"
 
       - run: npm ci
-
-      # src-tauri pins its own toolchain, which the setup action above does not add the target to.
-      - name: Add the Rust target for the app
-        working-directory: src-tauri
-        run: rustup target add ${{ matrix.target }}
 
       - name: Build the app
         run: npx tauri build --no-bundle --target ${{ matrix.target }} --config src-tauri/tauri.mcp.conf.json

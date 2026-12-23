@@ -79,12 +79,14 @@ Kiểm tra trước khi commit: các lệnh trong `AGENTS.md`, thêm `cargo test
 Đẩy một tag `studio-v*` lên. GitHub build Windows, macOS (chip Apple và Intel) và Android, rồi tạo bản phát hành ở dạng nháp.
 
 ```
-git tag studio-v1.7.4-4
-git push origin studio-v1.7.4-4
+git tag studio-v1.7.4-5
+git push origin studio-v1.7.4-5
 ```
 
 - Bản chip Apple build chéo trên máy Mac Intel, vì GitHub hay hết máy chip Apple. Workflow kiểm tra chữ ký và loại chip nhưng không mở thử được app, nên cần tự thử trên Mac chip Apple.
 - Khâu đóng gói `.dmg` trên máy GitHub thỉnh thoảng lỗi `hdiutil: create failed - Resource busy`. Workflow tách khâu này riêng và tự thử lại tối đa 5 lần, không phải biên dịch lại.
+- Bản Mac phải build trên máy Mac: Tauri chỉ đóng gói `.app` và `.dmg` trên macOS. Windows build trên Windows, Android build trên Linux.
+- Job desktop không dùng `setup-rust-toolchain`, vì trên Mac Intel action này biên dịch `bash` bằng Homebrew và hỏng khi `ftp.gnu.org` không phản hồi. Máy GitHub đã có sẵn Rust.
 - macOS chỉ ký ad-hoc, chưa có chữ ký Apple. Windows chưa ký.
 - Android cần ba secret `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `ANDROID_KEY_BASE64`. Thiếu thì workflow tạo khoá tạm, và bản sau không cài đè được bản trước.
 
